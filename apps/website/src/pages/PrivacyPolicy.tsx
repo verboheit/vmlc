@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
             <p className={`mb-4 ${bodyText}`}>When you use this platform, we may collect:</p>
             <ul className={`list-disc space-y-2 pl-5 ${bodyText}`}>
               <li><span className="font-semibold text-brand-blue">Waitlist:</span> Email address, whether you are a student or a parent or guardian, and your phone number if you provide it. We use these details to manage the waitlist and send registration updates by email.</li>
-              <li><span className="font-semibold text-brand-blue">Support inquiries:</span> Name, email address, organisation, phone number if you provide it, and your message. We use these details to respond to sponsorship, partnership and media inquiries.</li>
+              <li><span className="font-semibold text-brand-blue">Support inquiries:</span> When you email us, we use your email address and any details you provide to respond to sponsorship, partnership and media inquiries.</li>
               <li><span className="font-semibold text-brand-blue">Personal details:</span> Name, email, school, phone number, ID card, facial scan, school ID card or report card for candidates, utility bill for staff.</li>
               <li><span className="font-semibold text-brand-blue">Competition-related data:</span> Registration info, exam performance.</li>
               <li><span className="font-semibold text-brand-blue">Technical data:</span> IP address, device type, browser.</li>

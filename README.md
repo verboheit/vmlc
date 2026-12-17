@@ -32,10 +32,9 @@ See `server/.env.example` for local settings. Export server variables in your en
 | `VMLC__RATE_LIMIT_WAITLIST_WINDOW` | Fixed window duration, such as `1m`; defaults to `1m`. |
 | `VMLC__RATE_LIMIT_WAITLIST_MAX_CLIENTS` | Maximum tracked peers; defaults to `10000`. |
 | `VMLC__HTTP_CORS_TRUSTED_ORIGINS` | Comma-separated exact browser origins allowed to call the API, e.g. `https://verboheit.org`. HTTPS is required except for HTTP localhost development origins. Also required for same-origin proxy deployments; include the browser-visible origin, such as `http://localhost:5173` for Vite. |
-| `VITE_WAITLIST_API_URL` | Build-time API origin for the separately deployed landing site, e.g. `https://api.verboheit.org`. Leave unset for relative `/api` URLs (including the Vite development proxy). |
+| `VITE_API_URL` | Build-time API origin for the separately deployed landing site, e.g. `https://api.verboheit.org`. Leave unset for relative `/api` URLs (including the Vite development proxy). |
 | `VMLC__DATABASE_URL` | Required PostgreSQL connection string. Apply the migration before starting the server. |
 | `VMLC__EMAIL_RESEND_API_KEY` and `VMLC__EMAIL_WAITLIST_FROM` | Set both to send confirmation emails through Resend. Use a verified sender. With both omitted, local signups are saved and confirmations remain queued. |
-| `VITE_API_URL` | Optional build-time URL for the legacy sponsorship form API. The page displays an email contact when this is unset. |
 | `VITE_EMAIL` and `VITE_PHONE` | Optional public contact details for the landing page. |
 
 ## Docker
@@ -52,7 +51,7 @@ The images can also be built and deployed independently:
 
 ```sh
 docker build -t vmlc-server ./server
-docker build -f apps/website/Dockerfile --build-arg VITE_WAITLIST_API_URL=https://api.verboheit.org -t vmlc-website .
+docker build -f apps/website/Dockerfile --build-arg VITE_API_URL=https://api.verboheit.org -t vmlc-website .
 ```
 
 The API image runs as a non-root user and listens on `0.0.0.0:8080`. Apply migrations separately before starting an API deployment. Website `VITE_*` settings are public build-time values baked into the bundle; rebuild the image to change them and never put secrets in them. For production, supply server settings and secrets at runtime, use TLS and managed database credentials, configure trusted browser origins and ingress rate limits, and back up PostgreSQL. Configure the website host for SPA routes.
@@ -79,7 +78,7 @@ Run `mise tasks` to discover workflows. `mise run check` runs the fast checks wi
 - Monitor the count and age of unsent confirmations and delivery-failure logs; the server currently exposes no queue metrics or alerting. Resend idempotency keys reduce duplicate delivery on retries, but are not a permanent deduplication guarantee.
 - The registration-opening email is a separate campaign send. Its copy, recipient handling, scheduling, and sender still need to be agreed. WhatsApp delivery and permission to use that channel are also open.
 
-For the initial deployment, run the Go server behind HTTPS and maintain PostgreSQL backups. Existing SQLite data is not migrated automatically; export and migrate it before switching an existing deployment. Enable ingress rate limits before live email; the optional in-process limiter uses the socket peer, ignores forwarded IP headers, is per instance, and may treat all clients behind a reverse proxy as one. Its bounded table rejects new peers while full. Use an edge limiter that understands the trusted proxy topology for shared, multi-instance enforcement. Deploy the landing page separately and configure `VITE_WAITLIST_API_URL` and `VMLC__HTTP_CORS_TRUSTED_ORIGINS`, or route `/api` to Go through a same-origin reverse proxy. Unsafe API requests require a trusted `Origin` (or trusted `Referer` when `Origin` is absent), `Content-Type: application/json`, and `X-VMLC-CSRF: 1`. Non-browser clients must provide these headers too. CORS and CSRF are not authentication or rate limiting. Keep credentials on the server.
+For the initial deployment, run the Go server behind HTTPS and maintain PostgreSQL backups. Existing SQLite data is not migrated automatically; export and migrate it before switching an existing deployment. Enable ingress rate limits before live email; the optional in-process limiter uses the socket peer, ignores forwarded IP headers, is per instance, and may treat all clients behind a reverse proxy as one. Its bounded table rejects new peers while full. Use an edge limiter that understands the trusted proxy topology for shared, multi-instance enforcement. Deploy the landing page separately and configure `VITE_API_URL` and `VMLC__HTTP_CORS_TRUSTED_ORIGINS`, or route `/api` to Go through a same-origin reverse proxy. Unsafe API requests require a trusted `Origin` (or trusted `Referer` when `Origin` is absent), `Content-Type: application/json`, and `X-VMLC-CSRF: 1`. Non-browser clients must provide these headers too. CORS and CSRF are not authentication or rate limiting. Keep credentials on the server.
 
 ## Portal URLs
 

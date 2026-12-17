@@ -15,7 +15,7 @@ const inputClass =
   'w-full min-w-0 rounded border border-slate-400 bg-white px-3 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-blue';
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-const waitlistApiUrl = env.waitlistApiUrl;
+const apiUrl = env.apiUrl;
 
 export default function Waitlist() {
   usePageMeta({
@@ -33,7 +33,7 @@ export default function Waitlist() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${waitlistApiUrl}/api/waitlist/countries`, { signal: controller.signal })
+    fetch(`${apiUrl}/api/waitlist/countries`, { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('Country list unavailable');
         setCountries(await response.json());
@@ -55,7 +55,7 @@ export default function Waitlist() {
     setPending(true);
     setError('');
     try {
-      const response = await fetch(`${waitlistApiUrl}/api/waitlist`, {
+      const response = await fetch(`${apiUrl}/api/waitlist`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-VMLC-CSRF': '1' },
         body: JSON.stringify({
