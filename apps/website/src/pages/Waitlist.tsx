@@ -6,6 +6,7 @@ import Button from '../components/ui/Button';
 import HeroBackground from '../components/HeroBackground';
 import type { components } from '../generated/api';
 import { usePageMeta } from '../utils/seo';
+import { posthog } from '../utils/posthog';
 
 type Signup = components['schemas']['WaitlistSignup'];
 type Countries = components['schemas']['Countries'];
@@ -67,12 +68,22 @@ export default function Waitlist() {
         } satisfies Signup),
       });
       if (response.ok) {
+        posthog.capture('waitlist_signup_submitted', {
+          role: form.get('role'),
+          country,
+          has_phone: Boolean(form.get('phone')),
+        });
+        posthog.logger.info('waitlist signup accepted', { status: response.status });
         setJoined(true);
       } else {
+        posthog.capture('waitlist_signup_failed', { reason: 'api_error', status: response.status });
+        posthog.logger.error('waitlist signup rejected by API', { status: response.status });
         const data: Message | null = await response.json().catch(() => null);
         setError(data?.message || 'We couldn’t complete your request. Please try again.');
       }
     } catch {
+      posthog.capture('waitlist_signup_failed', { reason: 'network_error' });
+      posthog.logger.warn('waitlist signup request failed to reach API');
       setError('We couldn’t connect. Check your connection and try again.');
     } finally {
       setPending(false);

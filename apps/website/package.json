@@ -14,13 +14,14 @@
   "dependencies": {
     "@react-router/node": "7.18.7",
     "@tailwindcss/vite": "^4.1.18",
+    "isbot": "^5",
     "lucide-react": "^0.555.0",
+    "posthog-js": "^1.464.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router": "7.18.7",
     "react-router-dom": "^7.11.0",
-    "tailwindcss": "^4.1.18",
-    "isbot": "^5"
+    "tailwindcss": "^4.1.18"
   },
   "devDependencies": {
     "@eslint/compat": "^2.0.0",

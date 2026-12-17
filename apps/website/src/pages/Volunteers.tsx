@@ -5,6 +5,7 @@ import Button from '../components/ui/Button';
 import Picture from '../components/ui/Picture';
 import { volunteerProfiles, volunteerQuotes } from '../volunteers';
 import { usePageMeta } from '../utils/seo';
+import { posthog } from '../utils/posthog';
 
 const teams = [
   ['Tech', 'Build and maintain the technology that powers the competition.'],
@@ -125,7 +126,7 @@ export default function Volunteers() {
           <p className="mt-4 max-w-[44ch] text-lg leading-relaxed text-slate-700">
             If you already know someone on the team, you can reach out to them directly.
           </p>
-          <Button href={formUrl || `mailto:${email}?subject=${encodeURIComponent(subject)}`} className="mt-6 gap-4">
+          <Button href={formUrl || `mailto:${email}?subject=${encodeURIComponent(subject)}`} className="mt-6 gap-4" onClick={() => posthog.capture('volunteer_interest_clicked', { method: formUrl ? 'form' : 'email' })}>
             {formUrl ? 'Express interest' : 'Email the team'} <ArrowUpRight aria-hidden="true" size={18} />
           </Button>
           <p className="mt-3 break-all text-slate-600">{email}</p>

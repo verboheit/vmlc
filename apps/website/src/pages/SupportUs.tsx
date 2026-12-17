@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import Button from '../components/ui/Button';
 import Picture from '../components/ui/Picture';
 import { usePageMeta } from '../utils/seo';
+import { posthog } from '../utils/posthog';
 
 const contactEmail = env.email;
 const packUrl = `mailto:${contactEmail}?subject=${encodeURIComponent('Verboheit sponsorship pack request')}`;
@@ -63,11 +64,11 @@ export default function SupportUs() {
             Whether you can fund a stage, partner on outreach or help spread the word, we would
             love to hear from you.
           </p>
-          <Button href="#inquiry" className="mt-6 gap-3">
+          <Button href="#inquiry" className="mt-6 gap-3" onClick={() => posthog.capture('support_contact_clicked', { location: 'hero' })}>
             Start a conversation <ArrowUpRight size={18} aria-hidden="true" />
           </Button>
           <div className="mt-5">
-            <a className="editorial-link" href={packUrl}>
+            <a className="editorial-link" href={packUrl} onClick={() => posthog.capture('sponsorship_pack_requested')}>
               Request the sponsorship pack <ArrowUpRight size={16} aria-hidden="true" />
             </a>
           </div>
@@ -160,7 +161,7 @@ export default function SupportUs() {
             For sponsorship, partnership or media inquiries, send us an email and we will get
             back to you.
           </p>
-          <Button href={`mailto:${contactEmail}`} className="mt-5 break-all">
+          <Button href={`mailto:${contactEmail}`} className="mt-5 break-all" onClick={() => posthog.capture('support_contact_clicked', { location: 'contact_section' })}>
             {contactEmail} <ArrowUpRight size={18} aria-hidden="true" />
           </Button>
         </div>
