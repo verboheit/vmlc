@@ -1,0 +1,50 @@
+# Deploy separately as vmlc_postgres; provision the external resources first.
+version: "3.8"
+
+services:
+  server:
+    image: ${VMLC_POSTGRES_IMAGE:-postgres:19-alpine}
+    environment:
+      POSTGRES_USER: vmlc_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-admin-password
+    secrets:
+      - source: admin-password
+        target: postgres-admin-password
+    volumes:
+      - data:/var/lib/postgresql
+    networks:
+      - staging
+      - production
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vmlc_admin -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.vmlc_postgres_data == true
+      update_config:
+        order: stop-first
+      restart_policy:
+        condition: any
+
+volumes:
+  data:
+    external: true
+    name: vmlc_postgres_data
+
+networks:
+  staging:
+    external: true
+    name: vmlc_stag_data
+  production:
+    external: true
+    name: vmlc_prod_data
+
+secrets:
+  admin-password:
+    external: true
+    name: vmlc_postgres_admin_password_${VMLC_POSTGRES_ADMIN_SECRET_VERSION:-v1}

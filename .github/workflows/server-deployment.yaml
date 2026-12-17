@@ -76,8 +76,6 @@ jobs:
         env:
           VMLC_SERVER_IMAGE: ${{ needs.resolve_candidate.outputs.server }}
           VMLC_MIGRATION_IMAGE: ${{ needs.resolve_candidate.outputs.migration }}
-          VMLC_STAG_EMAIL_FROM: ${{ vars.VMLC_STAG_EMAIL_FROM }}
-          VMLC_STAG_TRUSTED_ORIGINS: ${{ vars.VMLC_STAG_TRUSTED_ORIGINS }}
           VMLC_STAG_DATABASE_SECRET_VERSION: ${{ vars.VMLC_STAG_DATABASE_SECRET_VERSION }}
           VMLC_STAG_RESEND_SECRET_VERSION: ${{ vars.VMLC_STAG_RESEND_SECRET_VERSION }}
         run: bash ops/scripts/deploy.sh staging
@@ -162,8 +160,6 @@ jobs:
         env:
           VMLC_SERVER_IMAGE: ${{ needs.resolve.outputs.server }}
           VMLC_MIGRATION_IMAGE: ${{ needs.resolve.outputs.migration }}
-          VMLC_PROD_EMAIL_FROM: ${{ vars.VMLC_PROD_EMAIL_FROM }}
-          VMLC_PROD_TRUSTED_ORIGINS: ${{ vars.VMLC_PROD_TRUSTED_ORIGINS }}
           VMLC_PROD_DATABASE_SECRET_VERSION: ${{ vars.VMLC_PROD_DATABASE_SECRET_VERSION }}
           VMLC_PROD_RESEND_SECRET_VERSION: ${{ vars.VMLC_PROD_RESEND_SECRET_VERSION }}
         run: bash ops/scripts/deploy.sh production

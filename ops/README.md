@@ -1,6 +1,6 @@
 # VMLC operations
 
-`stack.base.yaml` and its `stack.stag.yaml` and `stack.prod.yaml` overlays are a Docker
+`infra/server/stack.base.yaml` and its `stack.stag.yaml` and `stack.prod.yaml` overlays are a Docker
 Swarm deployment scaffold. The base alone requests
 zero replicas; either overlay starts one server replica. The website is deployed separately.
 No ports are published: configure an existing TLS-terminating reverse proxy to route
@@ -11,22 +11,21 @@ The API's in-memory rate limiter sees the proxy's address, not individual client
 
 ## Prerequisites
 
-- A Swarm manager, an external overlay network shared with the proxy, and a
-  reachable PostgreSQL database with TLS, backups and tested restoration. This stack does
-  not create or back up PostgreSQL.
+- A Swarm manager, an external overlay network shared with the proxy, and reachable
+  PostgreSQL databases with backups and tested restoration. The separate
+  [PostgreSQL stack](infra/postgres/README.md) provisions one shared instance for both
+  environments; the application stack does not provision or back it up.
 - Push the server image to a registry reachable by all nodes; use an immutable image
   digest. Configure the separately deployed website to reach the correct environment's API.
 - Create Swarm secrets for the database URL and a Resend sending-only key scoped to the
   verified domain. Provision them securely on a manager without putting values in shell
   history or repository files. Secret names must already exist; mount permissions in
   the stack match the server image's nonroot UID 65532.
-- Set `VMLC_SERVER_IMAGE` in the manager's deployment environment. For staging, also set
-  `VMLC_STAG_EMAIL_FROM` and `VMLC_STAG_TRUSTED_ORIGINS`. Production uses the
-  corresponding `VMLC_PROD_` variables. Use separate databases, secrets and network
+- Set `VMLC_SERVER_IMAGE` in the manager's deployment environment. The overlays specify
+  the sender and trusted browser origins directly; update them if the deployed website
+  origins change. Both environments send from `waitlist@mail.verboheit.org`, with a
+  distinct staging display name. Use separate databases, secrets and network
   configuration for each environment, and never send staging confirmations to real users.
-  The production sender can be
-  `Verboheit <waitlist@mail.verboheit.org>`; trusted origins must match browser origins
-  exactly, for example `https://verboheit.org`.
 
 ## Shared Swarm namespace
 
@@ -39,18 +38,32 @@ External resources are global to the Swarm, so the overlays use separate VMLC na
 | Staging | `vmlc_stag_ingress` | `vmlc_stag_database_url_v1` | `vmlc_stag_resend_api_key_v1` |
 | Production | `vmlc_prod_ingress` | `vmlc_prod_database_url_v1` | `vmlc_prod_resend_api_key_v1` |
 
-Provision these resources before deploying; the stack does not create them. Attach the
+The PostgreSQL stack uses `vmlc_postgres_server`, its `vmlc_postgres_data` volume,
+and the separate `vmlc_stag_data` and `vmlc_prod_data` networks. Provision all
+external networks, volumes, and secrets before deploying; the stacks do not create them. Attach the
 appropriate proxy service to each VMLC network and route only the matching VMLC hostname.
 Do not join VMLC to Retreev's internal networks or reuse its secrets, database, database
-roles, registry image names, or deployment runner credentials. If PostgreSQL is shared,
-create separate VMLC databases and least-privilege roles, and account for the shared
-failure and backup domain.
+roles, registry image names, or deployment runner credentials. The VMLC PostgreSQL
+instance is shared between staging and production; see its runbook for isolation limits.
 
 For secret rotation, create a new namespaced secret and select its suffix using
 `VMLC_STAG_DATABASE_SECRET_VERSION`, `VMLC_STAG_RESEND_SECRET_VERSION`,
 `VMLC_PROD_DATABASE_SECRET_VERSION`, or `VMLC_PROD_RESEND_SECRET_VERSION`. Each defaults
 to `v1`; for example, `v2` selects `vmlc_prod_database_url_v2`. Keep suffixes simple,
 such as `v2`, and do not reuse names. Swarm secrets are immutable.
+
+`ops/scripts/manage-secrets.sh` can preview and create secrets from a private manifest.
+For example, a file containing `DATABASE_URL_V1=@file:/absolute/path/to/url` and
+`RESEND_API_KEY_V1=@file:/absolute/path/to/key` maps to the production names with
+`PREFIX=vmlc_prod`. Run `PREFIX=vmlc_prod bash ops/scripts/manage-secrets.sh <manifest>
+--preview-files` first, then use `--create-files` on a trusted Swarm manager. File mode
+copies the secret bytes exactly; protect both the manifest and source files and never
+commit them. Existing secrets are skipped, not replaced.
+
+Prefer versioned creation and redeployment for rotation. The imported `--update` and
+`--delete` modes modify running services and can affect any stack using the selected
+secrets; they are not needed for the VMLC versioned rotation procedure and have not
+been verified against a live Swarm.
 
 Namespaces do not reserve CPU, memory, disk, registry bandwidth, proxy capacity or
 ports. Size and monitor both applications together before rollout; set resource limits
@@ -70,10 +83,10 @@ Configure these prerequisites before pushing a candidate:
   `vmlc-production` on or securely connected to their respective Swarm managers.
   Each needs Docker manager access and permission to pull the GHCR packages. Docker
   access is effectively root access; do not run untrusted pull requests on these runners.
-  Set the environment-specific sender, origin and optional secret-version GitHub
-  environment variables listed above. Provision registry and proxy access separately.
-- Ensure each environment's namespaced ingress network and secrets exist. The migration
-  job joins that network and must reach its environment's PostgreSQL instance. Review
+  Set the optional secret-version GitHub environment variables listed above if rotating
+  secrets. Provision registry and proxy access separately.
+- Ensure each environment's namespaced ingress and data networks and secrets exist. The
+  migration job joins its data network and must reach PostgreSQL. Review
   database backups and migration compatibility before release.
 
 From a clean `main` checkout matching `origin/main`, create and push an annotated
@@ -119,13 +132,13 @@ manager/node access and avoid collecting secret-bearing process arguments or log
 
    ```sh
    # Staging:
-   docker stack config -c ops/stack.base.yaml -c ops/stack.stag.yaml
-   docker stack deploy -c ops/stack.base.yaml -c ops/stack.stag.yaml vmlc_stag
+   docker stack config -c ops/infra/server/stack.base.yaml -c ops/infra/server/stack.stag.yaml
+   docker stack deploy -c ops/infra/server/stack.base.yaml -c ops/infra/server/stack.stag.yaml vmlc_stag
    docker stack services vmlc_stag
 
    # Production, after independent review and migration:
-   docker stack config -c ops/stack.base.yaml -c ops/stack.prod.yaml
-   docker stack deploy -c ops/stack.base.yaml -c ops/stack.prod.yaml vmlc_prod
+   docker stack config -c ops/infra/server/stack.base.yaml -c ops/infra/server/stack.prod.yaml
+   docker stack deploy -c ops/infra/server/stack.base.yaml -c ops/infra/server/stack.prod.yaml vmlc_prod
    docker stack services vmlc_prod
    ```
 

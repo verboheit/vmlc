@@ -1,0 +1,35 @@
+# Use with stack.base.yaml and the vmlc_prod stack.
+version: "3.8"
+
+services:
+  server:
+    environment:
+      VMLC__EMAIL_WAITLIST_FROM: "Verboheit <waitlist@mail.verboheit.org>"
+      VMLC__HTTP_CORS_TRUSTED_ORIGINS: "https://verboheit.org,https://www.verboheit.org,https://portal.verboheit.org"
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.swarm.network=vmlc_prod_ingress"
+        - "traefik.http.routers.vmlc-prod-api.rule=Host(`api-v2.verboheit.org`)"
+        - "traefik.http.routers.vmlc-prod-api.entrypoints=websecure"
+        - "traefik.http.routers.vmlc-prod-api.tls=true"
+        - "traefik.http.routers.vmlc-prod-api.tls.certresolver=le"
+        - "traefik.http.routers.vmlc-prod-api.service=vmlc-prod-api"
+        - "traefik.http.services.vmlc-prod-api.loadbalancer.server.port=8080"
+
+networks:
+  ingress:
+    external: true
+    name: vmlc_prod_ingress
+  data:
+    external: true
+    name: vmlc_prod_data
+
+secrets:
+  database-url:
+    external: true
+    name: vmlc_prod_database_url_${VMLC_PROD_DATABASE_SECRET_VERSION:-v1}
+  resend-api-key:
+    external: true
+    name: vmlc_prod_resend_api_key_${VMLC_PROD_RESEND_SECRET_VERSION:-v1}

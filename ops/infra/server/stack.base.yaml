@@ -21,6 +21,7 @@ services:
         mode: 0o400
     networks:
       - ingress
+      - data
     deploy:
       replicas: 0
       update_config:
@@ -31,6 +32,8 @@ services:
 
 networks:
   ingress:
+    external: true
+  data:
     external: true
 
 secrets:

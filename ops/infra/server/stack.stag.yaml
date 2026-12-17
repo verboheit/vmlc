@@ -1,0 +1,35 @@
+# Use with stack.base.yaml and the vmlc_stag stack.
+version: "3.8"
+
+services:
+  server:
+    environment:
+      VMLC__EMAIL_WAITLIST_FROM: "Verboheit Staging <waitlist@mail.verboheit.org>"
+      VMLC__HTTP_CORS_TRUSTED_ORIGINS: "https://staging.verboheit.org,https://staging-portal.verboheit.org"
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.swarm.network=vmlc_stag_ingress"
+        - "traefik.http.routers.vmlc-stag-api.rule=Host(`staging-api-v2.verboheit.org`)"
+        - "traefik.http.routers.vmlc-stag-api.entrypoints=websecure"
+        - "traefik.http.routers.vmlc-stag-api.tls=true"
+        - "traefik.http.routers.vmlc-stag-api.tls.certresolver=le"
+        - "traefik.http.routers.vmlc-stag-api.service=vmlc-stag-api"
+        - "traefik.http.services.vmlc-stag-api.loadbalancer.server.port=8080"
+
+networks:
+  ingress:
+    external: true
+    name: vmlc_stag_ingress
+  data:
+    external: true
+    name: vmlc_stag_data
+
+secrets:
+  database-url:
+    external: true
+    name: vmlc_stag_database_url_${VMLC_STAG_DATABASE_SECRET_VERSION:-v1}
+  resend-api-key:
+    external: true
+    name: vmlc_stag_resend_api_key_${VMLC_STAG_RESEND_SECRET_VERSION:-v1}

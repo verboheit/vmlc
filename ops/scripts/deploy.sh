@@ -5,14 +5,14 @@ target=${1:?environment required}
 case "$target" in
   staging)
     stack=vmlc_stag
-    overlay=ops/stack.stag.yaml
-    network=vmlc_stag_ingress
+    overlay=ops/infra/server/stack.stag.yaml
+    network=vmlc_stag_data
     secret="vmlc_stag_database_url_${VMLC_STAG_DATABASE_SECRET_VERSION:-v1}"
     ;;
   production)
     stack=vmlc_prod
-    overlay=ops/stack.prod.yaml
-    network=vmlc_prod_ingress
+    overlay=ops/infra/server/stack.prod.yaml
+    network=vmlc_prod_data
     secret="vmlc_prod_database_url_${VMLC_PROD_DATABASE_SECRET_VERSION:-v1}"
     ;;
   *) echo "Invalid environment" >&2; exit 1 ;;
@@ -23,7 +23,7 @@ esac
 job="${stack}_migration_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
 docker network inspect "$network" >/dev/null
 docker secret inspect "$secret" >/dev/null
-docker stack config -c ops/stack.base.yaml -c "$overlay" >/dev/null
+docker stack config -c ops/infra/server/stack.base.yaml -c "$overlay" >/dev/null
 
 # A unique job is retained for diagnosis if it fails or times out.
 docker service create --name "$job" --mode replicated-job --replicas 1 \
@@ -45,7 +45,7 @@ for ((i=0; i<120; i++)); do
   fi
   sleep 5
 done
-docker stack deploy --with-registry-auth -c ops/stack.base.yaml -c "$overlay" "$stack"
+docker stack deploy --with-registry-auth -c ops/infra/server/stack.base.yaml -c "$overlay" "$stack"
 for ((i=0; i<120; i++)); do
   actual=$(docker service inspect --format '{{.Spec.TaskTemplate.ContainerSpec.Image}}' "${stack}_server")
   replicas=$(docker service ls --filter "name=^${stack}_server$" --format '{{.Replicas}}')
