@@ -1,0 +1,23 @@
+# Use with stack.base.yaml and the vmlc_stag stack.
+version: "3.8"
+
+services:
+  server:
+    environment:
+      VMLC__EMAIL_WAITLIST_FROM: ${VMLC_STAG_EMAIL_FROM:?Set VMLC_STAG_EMAIL_FROM}
+      VMLC__HTTP_CORS_TRUSTED_ORIGINS: ${VMLC_STAG_TRUSTED_ORIGINS:?Set VMLC_STAG_TRUSTED_ORIGINS}
+    deploy:
+      replicas: 1
+
+networks:
+  ingress:
+    external: true
+    name: vmlc_stag_ingress
+
+secrets:
+  database-url:
+    external: true
+    name: vmlc_stag_database_url_${VMLC_STAG_DATABASE_SECRET_VERSION:-v1}
+  resend-api-key:
+    external: true
+    name: vmlc_stag_resend_api_key_${VMLC_STAG_RESEND_SECRET_VERSION:-v1}

@@ -1,0 +1,197 @@
+name: Server deployment
+"on":
+  workflow_run:
+    workflows: 
+      - Server integration
+    types: 
+      - completed
+  workflow_dispatch:
+    inputs:
+      staging_run_id:
+        description: Successful Server deployment staging run ID
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  resolve_candidate:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-26.04
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      server: ${{ steps.resolve.outputs.server }}
+      migration: ${{ steps.resolve.outputs.migration }}
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$ATTEMPT" =~ ^[0-9]+$ && "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "vmlc-candidate-$RUN_ID-$ATTEMPT" --dir "$RUNNER_TEMP/candidate"
+          candidate="$RUNNER_TEMP/candidate/candidate.json"
+          tag=$(jq -r .tag "$candidate")
+          server=$(jq -r .server "$candidate")
+          migration=$(jq -r .migration "$candidate")
+          [[ "$tag" =~ ^server/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc(0|[1-9][0-9]*)$ ]]
+          [[ "$(jq -r .sha "$candidate")" == "$SHA" && "$(jq -r .run "$candidate")" == "$RUN_ID" && "$(jq -r .attempt "$candidate")" == "$ATTEMPT" ]]
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          [[ "$server" == "$repo/server@sha256:"* && "${server##*@sha256:}" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$migration" == "$repo/server-migration@sha256:"* && "${migration##*@sha256:}" =~ ^[0-9a-f]{64}$ ]]
+          printf 'sha=%s\nserver=%s\nmigration=%s\ntag=%s\n' "$SHA" "$server" "$migration" "$tag" >> "$GITHUB_OUTPUT"
+  staging:
+    needs: resolve_candidate
+    runs-on: 
+      - self-hosted
+      - linux
+      - vmlc-staging
+    environment: staging
+    concurrency:
+      group: vmlc-staging-deploy
+      cancel-in-progress: false
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve_candidate.outputs.sha }}
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Migrate and deploy staging
+        env:
+          VMLC_SERVER_IMAGE: ${{ needs.resolve_candidate.outputs.server }}
+          VMLC_MIGRATION_IMAGE: ${{ needs.resolve_candidate.outputs.migration }}
+          VMLC_STAG_EMAIL_FROM: ${{ vars.VMLC_STAG_EMAIL_FROM }}
+          VMLC_STAG_TRUSTED_ORIGINS: ${{ vars.VMLC_STAG_TRUSTED_ORIGINS }}
+          VMLC_STAG_DATABASE_SECRET_VERSION: ${{ vars.VMLC_STAG_DATABASE_SECRET_VERSION }}
+          VMLC_STAG_RESEND_SECRET_VERSION: ${{ vars.VMLC_STAG_RESEND_SECRET_VERSION }}
+        run: bash ops/scripts/deploy.sh staging
+      - name: Record staging receipt
+        env:
+          TAG: ${{ needs.resolve_candidate.outputs.tag }}
+          SOURCE_SHA: ${{ needs.resolve_candidate.outputs.sha }}
+          SERVER: ${{ needs.resolve_candidate.outputs.server }}
+          MIGRATION: ${{ needs.resolve_candidate.outputs.migration }}
+        run: |
+          jq -n --arg tag "$TAG" --arg sha "$SOURCE_SHA" --arg server "$SERVER" \
+            --arg migration "$MIGRATION" --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+            '{tag:$tag,sha:$sha,server:$server,migration:$migration,run:$run,attempt:$attempt}' > receipt.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vmlc-staging-${{ github.run_id }}-${{ github.run_attempt }}
+          path: receipt.json
+          if-no-files-found: error
+          retention-days: 90
+  resolve:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      server: ${{ steps.resolve.outputs.server }}
+      migration: ${{ steps.resolve.outputs.migration }}
+      tag: ${{ steps.resolve.outputs.tag }}
+    steps:
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.staging_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          jq -e '.name == "Server deployment" and .path == ".github/workflows/server-deployment.yaml" and .event == "workflow_run" and .conclusion == "success"' <<<"$run" >/dev/null
+          attempt=$(jq -r .run_attempt <<<"$run")
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "vmlc-staging-$RUN_ID-$attempt" --dir "$RUNNER_TEMP/receipt"
+          receipt="$RUNNER_TEMP/receipt/receipt.json"
+          tag=$(jq -r .tag "$receipt")
+          sha=$(jq -r .sha "$receipt")
+          server=$(jq -r .server "$receipt")
+          migration=$(jq -r .migration "$receipt")
+          [[ "$tag" =~ ^server/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc(0|[1-9][0-9]*)$ ]]
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$(jq -r .run "$receipt")" == "$RUN_ID" && "$(jq -r .attempt "$receipt")" == "$attempt" ]]
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          [[ "$server" == "$repo/server@sha256:"* && "${server##*@sha256:}" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$migration" == "$repo/server-migration@sha256:"* && "${migration##*@sha256:}" =~ ^[0-9a-f]{64}$ ]]
+          stable=${tag%-rc*}
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/$stable")
+          [[ "$status" == 404 ]] || { echo "Stable tag already exists or could not be checked." >&2; exit 1; }
+          printf 'sha=%s\nserver=%s\nmigration=%s\ntag=%s\n' "$sha" "$server" "$migration" "$tag" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: resolve
+    runs-on: 
+      - self-hosted
+      - linux
+      - vmlc-production
+    environment: production
+    concurrency:
+      group: vmlc-production-deploy
+      cancel-in-progress: false
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Migrate and deploy production
+        env:
+          VMLC_SERVER_IMAGE: ${{ needs.resolve.outputs.server }}
+          VMLC_MIGRATION_IMAGE: ${{ needs.resolve.outputs.migration }}
+          VMLC_PROD_EMAIL_FROM: ${{ vars.VMLC_PROD_EMAIL_FROM }}
+          VMLC_PROD_TRUSTED_ORIGINS: ${{ vars.VMLC_PROD_TRUSTED_ORIGINS }}
+          VMLC_PROD_DATABASE_SECRET_VERSION: ${{ vars.VMLC_PROD_DATABASE_SECRET_VERSION }}
+          VMLC_PROD_RESEND_SECRET_VERSION: ${{ vars.VMLC_PROD_RESEND_SECRET_VERSION }}
+        run: bash ops/scripts/deploy.sh production
+      - name: Record production deployment
+        run: |
+          echo "Promoted ${{ needs.resolve.outputs.tag }} (${{ needs.resolve.outputs.sha }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "Server: ${{ needs.resolve.outputs.server }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Migration: ${{ needs.resolve.outputs.migration }}" >> "$GITHUB_STEP_SUMMARY"
+  publish:
+    needs: [resolve, deploy]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Publish production release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+          SERVER: ${{ needs.resolve.outputs.server }}
+          MIGRATION: ${{ needs.resolve.outputs.migration }}
+        run: |
+          set -euo pipefail
+          stable=${TAG%-rc*}
+          git_status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/$stable")
+          [[ "$git_status" == 404 ]] || { echo "Stable tag already exists or could not be checked." >&2; exit 1; }
+          printf 'Candidate: %s\nSource: %s\nServer: %s\nMigration: %s\n' "$TAG" "$SHA" "$SERVER" "$MIGRATION" > "$RUNNER_TEMP/release-notes"
+          gh release create "$stable" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "$stable" --notes-file "$RUNNER_TEMP/release-notes"

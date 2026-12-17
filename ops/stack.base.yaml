@@ -1,0 +1,40 @@
+# Scaffold only: combine this base with exactly one environment overlay.
+version: "3.8"
+
+services:
+  server:
+    image: ${VMLC_SERVER_IMAGE:?Set VMLC_SERVER_IMAGE to the server image}
+    environment:
+      VMLC__DATABASE_URL__FILE: /run/secrets/database-url
+      VMLC__EMAIL_RESEND_API_KEY__FILE: /run/secrets/resend-api-key
+      VMLC__HTTP_ADDR: 0.0.0.0:8080
+    secrets:
+      - source: database-url
+        target: database-url
+        uid: "65532"
+        gid: "65532"
+        mode: 0o400
+      - source: resend-api-key
+        target: resend-api-key
+        uid: "65532"
+        gid: "65532"
+        mode: 0o400
+    networks:
+      - ingress
+    deploy:
+      replicas: 0
+      update_config:
+        parallelism: 1
+        order: stop-first
+      restart_policy:
+        condition: any
+
+networks:
+  ingress:
+    external: true
+
+secrets:
+  database-url:
+    external: true
+  resend-api-key:
+    external: true

@@ -1,7 +1,7 @@
 # Build from the vmlc workspace root: docker build -f apps/website/Dockerfile .
 FROM node:26-alpine AS build
 WORKDIR /app
-RUN corepack enable
+RUN npm install --global corepack && corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/website/package.json apps/website/package.json

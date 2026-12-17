@@ -72,3 +72,11 @@ depends = ["apps:website:build", "server:build"]
 [tasks.check]
 description = "Run fast website and server checks (no Docker required)"
 depends = ["apps:website:typecheck", "apps:website:lint", "server:test", "server:vet", "server:lint"]
+
+[tasks.release]
+description = "Prepare a server release candidate tag"
+run = "bash ops/scripts/release.sh"
+
+[tasks.promote]
+description = "Promote a successful staging run to production"
+run = "bash ops/scripts/promote.sh"
