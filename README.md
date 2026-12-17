@@ -8,7 +8,7 @@ The first release collects waitlist signups for registration opening on **4 Janu
 | `apps/portal` | Reserved for the candidate, staff, and volunteer portal |
 | `server` | One Go application using `net/http`, PostgreSQL persistence and a confirmation worker |
 
-New contributors, start with [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, the task list, and where code belongs. For how the server is layered and how a request flows through it, see [docs/architecture.md](docs/architecture.md). Coding agents should follow [AGENTS.md](AGENTS.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) to set up the project and find where to make changes. See [architecture](docs/architecture.md) for the system design, or [AGENTS.md](AGENTS.md) for agent conventions.
 
 ## Run locally
 
@@ -21,7 +21,9 @@ mise run server:dev
 
 Start the landing site separately with `pnpm --filter vmlc-website dev` from the repository root. Vite proxies `/api` to the Go API at port 8080 in development. The Go server no longer serves static pages or landing-page redirects; configure those in the landing site's host.
 
-See `server/.env.example` for non-secret local settings. Export the variables in your environment; the server does not load the file automatically. Server settings use the `VMLC__` namespace and nested component prefixes. Unprefixed legacy settings are no longer read; update the deployment environment before restarting. The server reads process environment variables and does not load `.env` or `__FILE` secrets automatically.
+## Configuration
+
+See `server/.env.example` for local settings. Export server variables in your environment: the server does not load `.env` files or `__FILE` secrets. Server settings use the `VMLC__` prefix; legacy unprefixed settings are not read.
 
 | Setting | Purpose |
 | --- | --- |
