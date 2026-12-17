@@ -8,6 +8,7 @@ export default {
     '/waitlist',
     '/support-us',
     '/volunteers',
+    '/faqs',
     '/terms-and-conditions',
     '/privacy-policy',
   ],

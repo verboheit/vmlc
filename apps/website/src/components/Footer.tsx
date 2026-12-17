@@ -22,7 +22,7 @@ export default function Footer() {
             <h3 className="mb-3 font-semibold">Competition</h3>
             <Link className={footerLink} to="/#stages">How it works</Link>
             <Link className={footerLink} to="/#past-edition">Previous editions</Link>
-            <Link className={footerLink} to="/#faqs">FAQs</Link>
+            <Link className={footerLink} to="/faqs">FAQs</Link>
           </nav>
           <nav aria-label="Get involved" className="space-y-1">
             <h3 className="mb-3 font-semibold">Get involved</h3>

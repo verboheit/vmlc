@@ -7,6 +7,8 @@
     { "source": "/support-us/", "destination": "/support-us/index.html" },
     { "source": "/volunteers", "destination": "/volunteers/index.html" },
     { "source": "/volunteers/", "destination": "/volunteers/index.html" },
+    { "source": "/faqs", "destination": "/faqs/index.html" },
+    { "source": "/faqs/", "destination": "/faqs/index.html" },
     { "source": "/terms-and-conditions", "destination": "/terms-and-conditions/index.html" },
     { "source": "/terms-and-conditions/", "destination": "/terms-and-conditions/index.html" },
     { "source": "/privacy-policy", "destination": "/privacy-policy/index.html" },

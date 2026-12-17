@@ -80,6 +80,22 @@ export const faqs = [
   },
 ];
 
+export function FAQSection({ heading: Heading = 'h1' }: { heading?: 'h1' | 'h2' }) {
+  return (
+    <section id="faqs" className="site-width scroll-mt-20 py-12 lg:py-20">
+      <div className="grid gap-7 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+        <div>
+          <Heading className="section-heading">Frequently asked questions</Heading>
+          <p className="mt-4 max-w-[40ch] text-lg leading-relaxed text-slate-700">
+            Find answers about eligibility, the competition and what to expect.
+          </p>
+        </div>
+        <FAQList />
+      </div>
+    </section>
+  );
+}
+
 export default function FAQList() {
   return (
     <div className="border-y border-brand-blue/20">

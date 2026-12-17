@@ -26,6 +26,9 @@ The website uses React Router static prerendering for its main pages. The build 
 Route definitions and social metadata live under `apps/website/src/framework/`; update the
 prerender configuration and hosting rewrites when adding a shareable route. Run
 `node --test apps/website/scripts/test-prerender.mjs` after building to check metadata.
+The homepage, `/waitlist`, `/volunteers` and `/faqs` use individual 1200 × 630 social cards
+from `apps/website/public/assets/`. Other pages use the awards photo. Share `/faqs` for the
+FAQ card; `/#faqs` still scrolls to the homepage section and previews the homepage.
 
 ## Configuration
 

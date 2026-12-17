@@ -8,7 +8,7 @@ const navigation = [
   { to: '/#about', label: 'Our story' },
   { to: '/#stages', label: 'Stages' },
   { to: '/volunteers', label: 'Volunteers' },
-  { to: '/#faqs', label: 'FAQs' },
+  { to: '/faqs', label: 'FAQs' },
   { to: '/support-us', label: 'Support us' },
 ];
 

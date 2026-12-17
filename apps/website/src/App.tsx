@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import { FAQSection } from './components/FAQList';
 import Home from './pages/Home';
 import Volunteers from './pages/Volunteers';
 import Waitlist from './pages/Waitlist';
@@ -35,7 +36,7 @@ export default function App() {
             <Route path="/pre-register" element={<RegistrationRedirect />} />
             <Route path="/register" element={<RegistrationRedirect />} />
             <Route path="/volunteers" element={<Volunteers />} />
-            <Route path="/faqs" element={<Navigate to="/#faqs" replace />} />
+            <Route path="/faqs" element={<FAQSection />} />
             <Route path="/support-us" element={<SupportUs />} />
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />

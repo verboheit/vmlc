@@ -1,6 +1,4 @@
-import React from 'react';
-import { Navigate } from 'react-router';
+import { socialMeta } from '../metadata';
+export { FAQSection as default } from '../../components/FAQList';
 
-export default function FAQs() {
-  return <Navigate to="/#faqs" replace />;
-}
+export const meta = () => socialMeta('/faqs', 'Frequently asked questions | Verboheit Mathematics League Competition', 'Find answers about eligibility, registration, competition stages and prizes for the Verboheit Mathematics League Competition.');

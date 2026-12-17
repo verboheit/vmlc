@@ -7,7 +7,7 @@ import PastEditions from '../components/PastEdition';
 import About from '../components/About';
 import Stages from '../components/Stages';
 import Partners from '../components/Partners';
-import FAQList from '../components/FAQList';
+import { FAQSection } from '../components/FAQList';
 import { usePageMeta } from '../utils/seo';
 
 const quickLink =
@@ -59,17 +59,7 @@ export default function Home() {
           </Button>
         </div>
       </section>
-      <section id="faqs" className="site-width scroll-mt-20 py-12 lg:py-20">
-        <div className="grid gap-7 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
-          <div>
-            <h2 className="section-heading">Frequently asked questions</h2>
-            <p className="mt-4 max-w-[40ch] text-lg leading-relaxed text-slate-700">
-              Find answers about eligibility, the competition and what to expect.
-            </p>
-          </div>
-          <FAQList />
-        </div>
-      </section>
+      <FAQSection heading="h2" />
       <Partners />
     </>
   );

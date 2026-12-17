@@ -1,7 +1,19 @@
-const image = 'https://verboheit.org/assets/og-awards-2026.jpg';
-const imageAlt = 'The Verboheit Mathematics League Competition 3.0 awards backdrop framed by blue balloons';
+const awards = {
+  file: 'og-awards-2026.jpg',
+  alt: 'The Verboheit Mathematics League Competition 3.0 awards backdrop framed by blue balloons',
+};
+
+const cards: Record<string, typeof awards> = {
+  '/': { file: 'og-home.jpg', alt: 'Verboheit Mathematics League Competition: a gold trophy surrounded by maths symbols.' },
+  '/waitlist': { file: 'og-waitlist.jpg', alt: 'Join the waitlist: a registration reminder in an open envelope.' },
+  '/volunteers': { file: 'og-volunteers.jpg', alt: 'Volunteer with us: two smiling Verboheit volunteers on event badges.' },
+  '/faqs': { file: 'og-faqs.jpg', alt: 'Competition FAQs: speech bubbles with a question mark and three dots.' },
+};
 
 export function socialMeta(path: string, title: string, description: string) {
+  const { file, alt: imageAlt } = cards[path] ?? awards;
+  const image = `https://verboheit.org/assets/${file}`;
+
   return [
     { title },
     { name: 'description', content: description },
