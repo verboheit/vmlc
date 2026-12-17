@@ -15,6 +15,7 @@ const slides = [
 
 const controlClass = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/45 text-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 const arrowClass = `${controlClass} absolute top-1/2 z-10 -translate-y-1/2 opacity-0 pointer-events-none transition-opacity motion-reduce:transition-none group-focus-within:pointer-events-auto group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:pointer-events-auto [@media(hover:hover)]:group-hover:opacity-100`;
+const overlayClass = 'transition-opacity motion-reduce:transition-none group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100';
 
 export default function HeroSlideshow() {
   const [current, setCurrent] = useState(0);
@@ -110,10 +111,15 @@ export default function HeroSlideshow() {
       <button type="button" className={`${arrowClass} right-3`} onClick={() => move(1)} aria-label="Next photograph">
         <ChevronRight size={20} aria-hidden="true" />
       </button>
-      <button type="button" className={`${controlClass} absolute bottom-3 right-3 z-10`} onClick={() => setPlaying((value) => !value)} aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}>
+      <button type="button" className={`${controlClass} ${overlayClass} absolute bottom-3 right-3 z-10 group-focus-within:pointer-events-auto [@media(hover:hover)]:group-hover:pointer-events-auto ${touchPaused ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`} onClick={() => setPlaying((value) => !value)} aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}>
         {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
       </button>
-      <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1 text-sm text-white" aria-live={playing && !hovered && !focused && !touchPaused ? 'off' : 'polite'}>
+      <div aria-hidden="true" className={`${overlayClass} pointer-events-none absolute bottom-4 left-3 flex gap-1.5 rounded-full bg-black/45 px-3 py-2 ${touchPaused ? 'opacity-100' : 'opacity-0'}`}>
+        {slides.map((item, index) => (
+          <span key={item.src} className={`h-2 w-2 rounded-full ${index === current ? 'bg-white' : 'bg-white/45'}`} />
+        ))}
+      </div>
+      <span className="sr-only" aria-live={playing && !hovered && !focused && !touchPaused ? 'off' : 'polite'}>
         {current + 1} / {slides.length}
       </span>
     </div>
