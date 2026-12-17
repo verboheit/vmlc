@@ -7,7 +7,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/website/package.json apps/website/package.json
 RUN pnpm install --frozen-lockfile --filter vmlc-website...
 
-COPY apps/website/index.html apps/website/vite.config.ts ./apps/website/
+COPY apps/website/vite.config.ts apps/website/react-router.config.ts ./apps/website/
 COPY apps/website/public ./apps/website/public
 COPY apps/website/src ./apps/website/src
 
@@ -26,5 +26,5 @@ RUN pnpm --filter vmlc-website build
 
 FROM nginx:alpine AS production
 COPY apps/website/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/apps/website/dist /usr/share/nginx/html
+COPY --from=build /app/apps/website/build/client /usr/share/nginx/html
 EXPOSE 80

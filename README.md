@@ -21,6 +21,12 @@ mise run server:dev
 
 Start the landing site separately with `pnpm --filter vmlc-website dev` from the repository root. Vite proxies `/api` to the Go API at port 8080 in development. The Go server no longer serves static pages or landing-page redirects; configure those in the landing site's host.
 
+The website uses React Router static prerendering for its main pages. The build writes
+`apps/website/build/client`, including page-specific Open Graph metadata and a SPA fallback.
+Route definitions and social metadata live under `apps/website/src/framework/`; update the
+prerender configuration and hosting rewrites when adding a shareable route. Run
+`node --test apps/website/scripts/test-prerender.mjs` after building to check metadata.
+
 ## Configuration
 
 See `server/.env.example` for local settings. Export server variables in your environment; the server does not load `.env` files. Database URL and Resend API key also support `__FILE` secret paths, which override direct values. Server settings use the `VMLC__` prefix; legacy unprefixed settings are not read.

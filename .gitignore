@@ -1,5 +1,7 @@
 node_modules/
 dist/
+/apps/website/build/
+/apps/website/.react-router/
 .env
 .env.local
 *.db

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { reactRouter } from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
 import type volunteers from './src/content/volunteers.json';
 
@@ -9,7 +9,7 @@ const volunteerFile = fileURLToPath(new URL('./src/content/volunteers.json', imp
 
 export default defineConfig({
   plugins: [
-    react(),
+    reactRouter(),
     tailwindcss(),
     {
       name: 'public-volunteer-content',

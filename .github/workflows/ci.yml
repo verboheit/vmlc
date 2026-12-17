@@ -59,6 +59,8 @@ jobs:
         run: pnpm --filter vmlc-website lint
       - name: Build
         run: pnpm --filter vmlc-website build
+      - name: Check prerendered social metadata
+        run: node --test apps/website/scripts/test-prerender.mjs
 
   contracts:
     name: OpenAPI generation
