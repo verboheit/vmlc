@@ -17,7 +17,8 @@ photographed, keeping the slots and crops below in mind.
   quieter backgrounds and avoid putting readable sponsor walls behind text.
 - **Privacy:** avoid readable student names, cheque amounts, certificates or
   other identifying details where possible. Confirm consent for photographing
-  minors. Large presentation cheques are intentionally not used on the site.
+  minors. The homepage slideshow includes selected presentation-cheque photos;
+  review consent and any readable names or amounts before publication.
 - **Framing:** leave quiet negative space for overlaid text where a photo is used
   as a hero backdrop. Keep faces away from the crop edges and inside the central
   area for square/portrait crops.
@@ -47,13 +48,16 @@ photographed, keeping the slots and crops below in mind.
 
 ## Shot list by slot
 
-### 1. Homepage hero — `Hero.tsx`
-- **Current:** `hero.jpg` — students standing together on stage at the 2026 awards
-  (Drive `Candidates/1797517203108.jpg`; `3187x1793`, displayed 16:9).
-- **Need:** wide 16:9 group photo with clear faces and a calm background. Keep the
-  group centred so it survives smaller crops.
-- **Crop safety:** the current group shot fills the 16:9 frame; do not switch to a
-  4:3 or square crop without checking the edges.
+### 1. Homepage hero — `HeroSlideshow.tsx`
+- **Current:** eight 2026 awards photographs, displayed in a 16:9 frame. The
+  sequence begins with `DSC09915.JPG`, includes `DSC09606.JPG`, `DSC09632.JPG`,
+  `DSC09698.JPG`, `DSC09777.JPG`, `DSC00659(1).JPG`, and `DSC00664(1).JPG`,
+  and ends with `hero.jpg` (`Candidates/1797517203108.jpg`).
+- `2026/edition-2026.jpg` is reused for `DSC09606.JPG`; the other new slides
+  use `2026/hero-<photo number>.jpg`. Check faces and details in the 16:9 crop.
+- The slideshow pauses on desktop hover or keyboard focus. Touch users can swipe;
+  automatic playback pauses during touch and briefly after it. The in-frame
+  pause/play control and reduced-motion preference can stop automatic playback.
 
 ### 2. Support Us hero — `SupportUs.tsx`
 - **Current:** `2026/support-us.jpg` — a guardian and two students holding a
@@ -135,9 +139,8 @@ Available from the same 2026 Drive set but not currently placed:
   sessions), `Candidates/DSC09432.JPG` (student beside balloons and screen).
 - **Volunteer banner:** `Volunteers/DSC08642.JPG` (three volunteers looking up
   and celebrating together) — strong 8:3 alternative if the banner is revisited.
-- **Avoid on-page:** giant-cheque/handover shots (`DSC00178`, `DSC00041`,
-  `DSC00909`, `DSC00659`, `DSC00664`, `DSC00752`, `DSC09909`, etc.) — readable
-  amounts and names dominate the composition.
+- **Use with care:** giant-cheque/handover shots can contain readable amounts
+  and names; the homepage slideshow includes `DSC00659` and `DSC00664`.
 
 ## Selected 2026 source map
 
@@ -159,6 +162,5 @@ and the empty `DSC00760.JPG` entry were skipped.
 
 ## Repetition map
 
-No photo is currently reused across sections. Each new 2026 asset appears in one
-slot only; the only shared visual language is the event backdrop/balloons across
-the 2026 ceremony photos.
+`2026/edition-2026.jpg` appears in the homepage slideshow and the 2026 edition
+card. The remaining selected assets appear in one slot each.

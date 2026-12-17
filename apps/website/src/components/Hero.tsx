@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import Button from './ui/Button';
-import Picture from './ui/Picture';
+import HeroSlideshow from './HeroSlideshow';
 
 export default function Hero() {
   return (
@@ -24,19 +24,7 @@ export default function Hero() {
           Join the waitlist <ArrowRight size={19} aria-hidden="true" />
         </Button>
       </div>
-      <figure className="min-w-0">
-        {/* Hero: a wide 16:9 group photo of students and volunteers. Keep faces away from the edges. Update caption and alt together. */}
-        <Picture
-          src="/assets/hero.jpg"
-          alt="Students and volunteers standing together at the 2026 Verboheit awards ceremony"
-          width="1600"
-          height="900"
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="aspect-[16/9] w-full object-cover object-center"
-          fetchPriority="high"
-        />
-        <figcaption className="sr-only">Students and volunteers at the 2026 Verboheit awards ceremony</figcaption>
-      </figure>
+      <HeroSlideshow />
     </section>
   );
 }

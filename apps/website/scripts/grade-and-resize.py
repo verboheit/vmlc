@@ -21,6 +21,18 @@ ROOT = Path(__file__).resolve().parent.parent / "public" / "assets"
 
 # (relative path, fallback output path, channel gains, saturation, contrast, brightness, widths)
 ASSETS = [
+    *[
+        (
+            f"2026/hero-{name}.jpg",
+            f"2026/hero-{name}.jpg",
+            (1.01, 0.995, 0.985),
+            0.90,
+            0.98,
+            1.015,
+            [480, 800, 1200, 1600],
+        )
+        for name in ("09915", "09632", "09698", "09777", "00659", "00664")
+    ],
     (
         "hero.jpg",
         "hero.jpg",
