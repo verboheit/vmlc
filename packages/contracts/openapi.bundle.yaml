@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: VMLC API
+  version: 1.0.0
+paths:
+  /api/waitlist:
+    post:
+      operationId: joinWaitlist
+      summary: Join the competition waitlist
+      description: Duplicate email addresses are accepted without changing the existing signup.
+      parameters:
+        - in: header
+          name: X-VMLC-CSRF
+          required: true
+          description: Must be 1; writes also require a trusted Origin or Referer.
+          schema:
+            type: string
+            enum:
+              - '1'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistSignup'
+      responses:
+        '202':
+          description: Signup accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Malformed JSON or invalid signup details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '403':
+          description: Request failed CSRF validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '415':
+          description: Content type is not application/json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '429':
+          description: Too many signup requests
+          headers:
+            Retry-After:
+              description: Seconds until a retry may be attempted.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '503':
+          description: Signup could not be saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+  /api/waitlist/countries:
+    get:
+      operationId: getWaitlistCountries
+      summary: List supported phone regions and their calling codes
+      responses:
+        '200':
+          description: Region code to country calling code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Countries'
+components:
+  schemas:
+    WaitlistSignup:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - fullName
+        - role
+      properties:
+        email:
+          type: string
+          description: Trimmed and lowercased before validation; at most 254 bytes after normalization.
+        fullName:
+          type: string
+          description: Required after trimming; at most 200 Unicode characters.
+          maxLength: 200
+        role:
+          type: string
+          enum:
+            - student
+            - parent_guardian
+        phone:
+          type: string
+          description: Optional; validated and normalized when non-empty.
+        country:
+          type: string
+          description: Phone region used for parsing national numbers.
+    Message:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    Countries:
+      type: object
+      additionalProperties:
+        type: integer

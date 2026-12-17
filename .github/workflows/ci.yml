@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go tests and vet
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: sqlc-dev/setup-sqlc@v5
+        with:
+          sqlc-version: '1.31.1'
+      - name: Check generated SQL code
+        run: |
+          sqlc generate
+          git -C .. status --porcelain -- server/internal/adapters/postgres/internal
+          test -z "$(git -C .. status --porcelain -- server/internal/adapters/postgres/internal)"
+      - run: go test ./...
+      - run: go vet ./...
+
+  website:
+    name: Website checks
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm --filter vmlc-website exec tsc --noEmit
+      - name: Lint
+        run: pnpm --filter vmlc-website lint
+      - name: Build
+        run: pnpm --filter vmlc-website build
+
+  contracts:
+    name: OpenAPI generation
+    runs-on: ubuntu-28.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: pnpm
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm generate:api
+      - name: Check generated files
+        run: |
+          git diff --exit-code -- packages/contracts/openapi.bundle.yaml apps/website/src/generated/api.ts server/internal/adapters/restapi/contract/api.gen.go
+
+  integration:
+    name: PostgreSQL Testcontainers
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: docker info
+      - run: go test -tags=e2e -count=1 ./internal/adapters/postgres/... ./e2e/waitlist

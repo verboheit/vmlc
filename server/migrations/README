@@ -1,0 +1,11 @@
+# PostgreSQL migrations
+
+The numbered `.up.sql` and `.down.sql` files are the authoritative schema. Install the golang-migrate CLI with its PostgreSQL driver, set `VMLC__DATABASE_URL`, and run `mise run server:migrate:up` from the repository root. The CLI records applied versions; migrations are not applied by server startup. Back up production databases before changes.
+
+For a local rollback, `migrate -path migrations -database "$VMLC__DATABASE_URL" down 1` from `server/` reverses the latest migration. The initial down migration drops the waitlist and all its data: do not run it on a database whose data must be retained.
+
+sqlc uses these `.up.sql` migrations as its schema source. After changing the schema, update the annotated queries in `../internal/adapters/postgres/queries/` and run `mise run server:generate:sqlc` from the repository root. Commit the regenerated code under `../internal/adapters/postgres/internal/sqlc/`.
+
+If the earlier unversioned PostgreSQL schema was already applied, the initial migration will fail because the table exists. Back up and compare the existing schema with `001_waitlist.up.sql` before baselining it with golang-migrate's `force 1`; force changes migration bookkeeping without running or verifying SQL. Resolve any differences first and never force a dirty migration without investigating the failed operation. Existing SQLite data is not migrated automatically.
+
+For comparison, Goose also offers a CLI and combines up/down statements in one SQL file; plain `psql -f` requires no migration tool but does not track versions. Either would require adopting a consistent workflow rather than mixing migration histories.

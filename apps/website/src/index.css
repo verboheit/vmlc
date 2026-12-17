@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', 'Helvetica', 'Arial', sans-serif;
+  --font-serif: 'Source Serif Pro', serif;
+
+  --color-brand-blue: #2E3192;
+  --color-brand-purple: #3E4095;
+  --color-brand-cyan: #01ACEA;
+  --color-brand-light: #f2f3fa;
+  --color-brand-navy: #171943;
+  --color-ink: #202331;
+  --color-brand-accent: #E0E7FF;
+
+  --animate-fade-in: fadeIn 0.4s ease-out forwards;
+  --animate-slide-down: slideDown 0.3s ease-out forwards;
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+body { color: var(--color-ink); }
+html {
+  @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
+}
+
+@layer components {
+  .site-width {
+    @apply mx-auto max-w-[86rem] px-5 sm:px-8 lg:px-12;
+  }
+
+  .section-heading {
+    @apply font-serif text-[clamp(2.1rem,3.6vw,3.3rem)] leading-[1.1] tracking-[-0.035em] text-balance text-brand-blue;
+  }
+
+  .editorial-link {
+    @apply inline-flex items-center gap-1 font-semibold text-brand-blue underline underline-offset-4 hover:text-brand-purple;
+  }
+}

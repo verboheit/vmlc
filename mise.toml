@@ -1,0 +1,74 @@
+min_version = "2026.9.18"
+monorepo_root = true
+
+[monorepo]
+config_roots = ["apps/website", "server/"]
+
+[tools]
+go = "1.27.5"
+node = "26"
+
+[tasks.install]
+description = "Install pnpm workspace dependencies from the lockfile"
+run = "pnpm install --frozen-lockfile"
+
+[tasks."apps:website:dev"]
+description = "Start the website development server"
+depends = ["//apps/website:dev"]
+
+[tasks."apps:website:build"]
+description = "Build the website for production"
+depends = ["//apps/website:build"]
+
+[tasks."apps:website:typecheck"]
+description = "Check website TypeScript types"
+depends = ["//apps/website:typecheck"]
+
+[tasks."apps:website:lint"]
+description = "Lint the website"
+dir = "apps/website"
+run = "pnpm lint"
+
+[tasks."contracts:generate"]
+description = "Generate Go and TypeScript API types from the OpenAPI contract"
+run = "pnpm generate:api"
+
+[tasks."server:dev"]
+description = "Start the Go API server"
+depends = ["//server:dev"]
+
+[tasks."server:build"]
+description = "Build the Linux AMD64 Go server executable"
+depends = ["//server:build"]
+
+[tasks."server:test"]
+description = "Run Go server tests"
+depends = ["//server:test"]
+
+[tasks."server:test:e2e"]
+description = "Run PostgreSQL and waitlist end-to-end tests with Testcontainers (requires Docker)"
+depends = ["//server:test:e2e"]
+
+[tasks."server:migrate:up"]
+description = "Apply PostgreSQL migrations using golang-migrate and VMLC__DATABASE_URL"
+depends = ["//server:migrate:up"]
+
+[tasks."server:generate:sqlc"]
+description = "Generate type-safe PostgreSQL adapter code with sqlc"
+depends = ["//server:generate:sqlc"]
+
+[tasks."server:lint"]
+description = "Lint and check formatting of the Go server"
+depends = ["//server:lint"]
+
+[tasks."server:vet"]
+description = "Vet Go server packages"
+depends = ["//server:vet"]
+
+[tasks.build]
+description = "Build the website and Go server"
+depends = ["apps:website:build", "server:build"]
+
+[tasks.check]
+description = "Run fast website and server checks (no Docker required)"
+depends = ["apps:website:typecheck", "apps:website:lint", "server:test", "server:vet", "server:lint"]

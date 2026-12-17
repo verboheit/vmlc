@@ -1,0 +1,17 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: migrations
+    queries: internal/adapters/postgres/queries
+    gen:
+      go:
+        package: sqlc
+        out: internal/adapters/postgres/internal/sqlc
+        sql_package: pgx/v5
+        overrides:
+          # Keep generated UUID columns as the standard library's 16-byte UUID
+          # type; the adapter converts to and from the domain's string field.
+          - db_type: uuid
+            go_type:
+              import: uuid
+              type: UUID

@@ -1,0 +1,102 @@
+{
+  "profiles": [
+    {
+      "name": "Ogechukwu Ejim",
+      "role": "Manager",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/ogechukwu-ejim-b559b5104/",
+      "published": true
+    },
+    {
+      "name": "Ibukunoluwa Adio",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/ibukunadio/",
+      "published": true
+    },
+    {
+      "name": "Damilare Ekundayo",
+      "role": "",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/damilareekundayo/",
+      "published": true
+    },
+    {
+      "name": "James Ezekiel",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/james-ezekiel-olufemi/",
+      "published": true
+    },
+    {
+      "name": "Paul Idowu",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "",
+      "published": true
+    },
+    {
+      "name": "Joseph Ezekiel",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/theolujay",
+      "published": true
+    },
+    {
+      "name": "Chioma Izomor",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "",
+      "published": true
+    },
+    {
+      "name": "Favour Ekundayo",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/favour-ekundayo/",
+      "published": true
+    },
+    {
+      "name": "Samuel Ojo",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/samuel-ojo-b708ab193/",
+      "published": true
+    },
+    {
+      "name": "Ifechukwude Izomor",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/ifechukwude-izomor-b405b8260/",
+      "published": true
+    },
+    {
+      "name": "Ayomide Tiamiyu",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/ayomide-tiamiyu/",
+      "published": true
+    },
+    {
+      "name": "Sarah Ogunbiyi",
+      "role": "Team Lead, Exams",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/ogunbiyi-sarah/",
+      "published": true
+    },
+    {
+      "name": "Alex Okhitoya",
+      "role": "",
+      "photo": "",
+      "linkedIn": "https://www.linkedin.com/in/okhitoya-alex/",
+      "published": true
+    }
+  ],
+  "quotes": [
+    {
+      "name": "",
+      "quote": "",
+      "published": false
+    }
+  ]
+}

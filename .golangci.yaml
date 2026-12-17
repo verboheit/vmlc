@@ -1,0 +1,99 @@
+---
+version: "2"
+
+linters:
+  enable:
+    - errcheck # Catch ignored errors and unchecked type assertions.
+    - errorlint # Keep error matching compatible with wrapping.
+    - exptostd # Prefer standard-library APIs over experimental equivalents.
+    - godot # Keep prose comments capitalized and punctuated.
+    - godox # Flag tracked markers so unfinished work receives review.
+    - govet # Catch suspicious code, including strict variable shadowing.
+    - importas # Enforce import aliases when configured.
+    - ineffassign # Catch assignments whose values are never used.
+    - nolintlint # Require narrow, explained lint suppressions.
+    - predeclared # Avoid shadowing built-in names such as len or error.
+    - revive # Apply conventional Go style and maintainability checks.
+    - staticcheck # Detect bugs, deprecated APIs, and redundant code.
+    - whitespace # Avoid unnecessary blank lines in blocks.
+  settings:
+    errorlint:
+      # Sanitizers may intentionally discard upstream error identity. Do not
+      # mechanically replace error formatting with %w across those boundaries.
+      errorf: false
+      asserts: true # Prefer errors.As / errors.AsType over direct assertions.
+      comparison: true # Prefer errors.Is over direct sentinel comparisons.
+    nolintlint:
+      require-explanation: true # Document why an exception is safe.
+      require-specific: true # Name the suppressed linter, not all linters.
+    govet:
+      enable:
+        - shadow
+      settings:
+        shadow:
+          strict: true # Also flag shadowing without a later outer-variable use.
+    errcheck:
+      # Require checking assertions rather than risking an unexpected panic.
+      check-type-assertions: true
+      # Retain existing exceptions for these exact function signatures.
+      exclude-functions:
+        - io/ioutil.ReadFile
+        - io.Copy(*bytes.Buffer)
+        - io.Copy(os.Stdout)
+      # Display function signature instead of selector.
+      verbose: true
+    godot:
+      scope: noinline # Check prose comments, not trailing inline annotations.
+      # Leave task markers to godox rather than enforcing prose style.
+      exclude:
+
+        - "^fixme:"
+        - "^todo:"
+      period: true # Use complete sentences in prose comments.
+      capital: true
+    godox:
+      # Treat these markers as review findings, including NOTE annotations.
+      keywords:
+        - TODO
+        - BUG
+        - FIXME
+        - NOTE
+        - OPTIMIZE
+        - HACK
+
+  exclusions:
+    rules:
+      # Retain the existing embed-path diagnostic exception.
+      - path: internal/cli/ansible/embed\.go
+        text: "no matching files found"
+        linters:
+          - ineffassign
+      # Do not apply handwritten-code checks to vendored UI dependencies.
+      - path: ui/node_modules/
+        linters:
+          - govet
+          - revive
+      # Retain the existing name-based exception for cleanup/output errors.
+      - linters:
+          - errcheck
+        text: 'Error return value of `.*\.(Close|Write(Message|String)?|Fprintf|Printf|Println|Print|StdCopy)`'
+
+formatters:
+  enable:
+   - gofmt # Apply canonical Go formatting and simple rewrites.
+   - golines # Wrap long code lines for readable diffs.
+  settings:
+    gofmt:
+      simplify: true # Apply gofmt -s simplifications.
+      # Prefer modern type syntax and omit redundant slice bounds.
+      rewrite-rules:
+        - pattern: 'interface{}'
+          replacement: 'any'
+        - pattern: 'a[b:len(a)]'
+          replacement: 'a[b:]'
+    golines:
+      max-len: 100 # Target width for code lines.
+      tab-len: 4 # Count tabs as four columns when measuring width.
+      shorten-comments: false # Preserve comment layout instead of reflowing it.
+      reformat-tags: true # Align struct tags during formatting.
+      chain-split-dots: true # Break method chains at dots, not just arguments.

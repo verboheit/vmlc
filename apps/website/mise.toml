@@ -1,0 +1,18 @@
+[tools]
+node = "26"
+
+[tasks.dev]
+description = "Start the website development server"
+run = "pnpm dev"
+
+[tasks.build]
+description = "Build the website for production"
+run = "pnpm build"
+
+[tasks.typecheck]
+description = "Check website TypeScript types"
+run = "pnpm exec tsc --noEmit"
+
+[tasks.preview]
+description = "Preview the built website"
+run = "pnpm preview"

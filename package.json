@@ -1,0 +1,13 @@
+{
+  "name": "vmlc",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "bundle:api": "redocly bundle packages/contracts/openapi.yaml -o packages/contracts/openapi.bundle.yaml",
+    "generate:api": "pnpm bundle:api && pnpm exec openapi-typescript packages/contracts/openapi.bundle.yaml -o apps/website/src/generated/api.ts && cd server && go generate ./internal/adapters/restapi/contract"
+  },
+  "devDependencies": {
+    "@redocly/cli": "1.34.5",
+    "openapi-typescript": "7.10.1"
+  }
+}

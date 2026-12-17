@@ -1,0 +1,35 @@
+[tools]
+go = "1.27.5"
+sqlc = "1.31.1"
+
+[tasks.dev]
+description = "Start the Go API server"
+run = "go run ./cmd/server"
+
+[tasks.build]
+description = "Build the Linux AMD64 Go server executable"
+run = "mkdir -p ../bin/linux_amd64 && GOOS=linux GOARCH=amd64 go build -o ../bin/linux_amd64/server ./cmd/server"
+
+[tasks.test]
+description = "Run Go server tests"
+run = "go test ./..."
+
+[tasks."test:e2e"]
+description = "Run PostgreSQL and waitlist end-to-end tests with Testcontainers (requires Docker)"
+run = "go test -tags=e2e -count=1 ./internal/adapters/postgres/... ./e2e/waitlist"
+
+[tasks."migrate:up"]
+description = "Apply PostgreSQL migrations using golang-migrate and VMLC__DATABASE_URL"
+run = 'migrate -path migrations -database "$VMLC__DATABASE_URL" up'
+
+[tasks."generate:sqlc"]
+description = "Generate type-safe PostgreSQL adapter code from migrations and queries"
+run = "sqlc generate"
+
+[tasks.lint]
+description = "Lint and check formatting of the Go server"
+run = "golangci-lint run ./..."
+
+[tasks.vet]
+description = "Vet Go server packages"
+run = "go vet ./..."

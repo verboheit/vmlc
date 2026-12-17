@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+**/.env
+**/.env.*
+server
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+coverage*
+*.test
+.DS_Store
