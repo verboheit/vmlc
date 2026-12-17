@@ -4,6 +4,8 @@ package config
 import (
 	"errors"
 	"fmt"
+	"os"
+	"strings"
 
 	"github.com/caarlos0/env/v11"
 )
@@ -37,6 +39,21 @@ func Load() (Config, error) {
 			return cfg, agg
 		}
 		return cfg, err
+	}
+	for _, secret := range []struct {
+		name  string
+		value *string
+	}{
+		{"VMLC__DATABASE_URL", &cfg.Database.URL},
+		{"VMLC__EMAIL_RESEND_API_KEY", &cfg.Email.ResendAPIKey},
+	} {
+		if path := strings.TrimSpace(os.Getenv(secret.name + "__FILE")); path != "" {
+			data, readErr := os.ReadFile(path)
+			if readErr != nil {
+				return Config{}, fmt.Errorf("cannot read %s__FILE", secret.name)
+			}
+			*secret.value = strings.TrimSpace(string(data))
+		}
 	}
 	return cfg, cfg.Validate()
 }

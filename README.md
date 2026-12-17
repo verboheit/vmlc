@@ -23,7 +23,7 @@ Start the landing site separately with `pnpm --filter vmlc-website dev` from the
 
 ## Configuration
 
-See `server/.env.example` for local settings. Export server variables in your environment: the server does not load `.env` files or `__FILE` secrets. Server settings use the `VMLC__` prefix; legacy unprefixed settings are not read.
+See `server/.env.example` for local settings. Export server variables in your environment; the server does not load `.env` files. Database URL and Resend API key also support `__FILE` secret paths, which override direct values. Server settings use the `VMLC__` prefix; legacy unprefixed settings are not read.
 
 | Setting | Purpose |
 | --- | --- |
@@ -35,9 +35,12 @@ See `server/.env.example` for local settings. Export server variables in your en
 | `VITE_API_URL` | Build-time API origin for the separately deployed landing site, e.g. `https://api.verboheit.org`. Leave unset for relative `/api` URLs (including the Vite development proxy). |
 | `VMLC__DATABASE_URL` | Required PostgreSQL connection string. Apply the migration before starting the server. |
 | `VMLC__EMAIL_RESEND_API_KEY` and `VMLC__EMAIL_WAITLIST_FROM` | Set both to send confirmation emails through Resend. Use a verified sender. With both omitted, local signups are saved and confirmations remain queued. |
+| `VMLC__DATABASE_URL__FILE`, `VMLC__EMAIL_RESEND_API_KEY__FILE` | Optional mounted secret paths; a nonempty path overrides the corresponding direct value. |
 | `VITE_EMAIL` and `VITE_PHONE` | Optional public contact details for the landing page. |
 
 ## Docker
+
+For the Docker Swarm deployment scaffold and operational prerequisites, see [ops/README.md](ops/README.md).
 
 For local development with Docker Compose:
 
