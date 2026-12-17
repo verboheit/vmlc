@@ -9,20 +9,22 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/verboheit/vmlc/server/internal/ports/email"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-func TestSendConfirmation(t *testing.T) {
+func TestSendEmail(t *testing.T) {
 	calls := 0
 	hc := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 		calls++
 		if r.Method != http.MethodPost || r.URL.String() != endpoint {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL)
 		}
-		for key, want := range map[string]string{"Authorization": "Bearer secret", "Content-Type": "application/json", "Idempotency-Key": "vmlc-waitlist-confirmation/abc"} {
+		for key, want := range map[string]string{"Authorization": "Bearer secret", "Content-Type": "application/json", "Idempotency-Key": "generic-send-key"} {
 			if got := r.Header.Get(key); got != want {
 				t.Errorf("%s = %q, want %q", key, got, want)
 			}
@@ -34,8 +36,8 @@ func TestSendConfirmation(t *testing.T) {
 		want := map[string]string{
 			"from":    "Verboheit <hello@example.com>",
 			"to":      "person@example.com",
-			"subject": "You're on the Verboheit waitlist",
-			"text":    "You're on the waitlist for the Verboheit Mathematics Competition 4.0.\n\nRegistration opens on 4 January 2027. Visit https://github.com/verboheit/ for updates.\n\nIf you didn't request this, you can ignore this email.",
+			"subject": "A subject",
+			"text":    "A message",
 		}
 		if len(body) != len(want) {
 			t.Errorf("unexpected body: %#v", body)
@@ -56,12 +58,16 @@ func TestSendConfirmation(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
-		if err := c.SendConfirmation(
+		if sendErr := c.SendEmail(
 			context.Background(),
-			"abc",
-			"person@example.com",
-		); err != nil {
-			t.Fatal(err)
+			email.Message{
+				SendKey: "generic-send-key",
+				To:      "person@example.com",
+				Subject: "A subject",
+				Text:    "A message",
+			},
+		); sendErr != nil {
+			t.Fatal(sendErr)
 		}
 	}
 	if calls != 2 {
@@ -100,7 +106,10 @@ func TestFailureAndRedirect(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = c.SendConfirmation(context.Background(), "id", "a@example.com")
+			err = c.SendEmail(context.Background(), email.Message{
+				SendKey: "id",
+				To:      "a@example.com",
+			})
 			if err == nil || strings.Contains(err.Error(), "private provider detail") {
 				t.Fatalf("unexpected error: %v", err)
 			}
@@ -118,7 +127,8 @@ func TestCanceledContext(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := c.SendConfirmation(ctx, "id", "a@example.com"); !errors.Is(err, context.Canceled) {
+	err = c.SendEmail(ctx, email.Message{SendKey: "id", To: "a@example.com"})
+	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("got %v", err)
 	}
 }

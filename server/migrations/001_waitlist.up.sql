@@ -4,10 +4,15 @@ CREATE TABLE waitlist (
     full_name TEXT NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('student', 'parent_guardian')),
     phone TEXT NOT NULL,
-    joined_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    confirmation_id UUID NOT NULL,
-    confirmation_sent_at TIMESTAMPTZ,
-    next_confirmation_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    joined_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
-CREATE INDEX waitlist_confirmation_queue
-    ON waitlist (next_confirmation_at, id) WHERE confirmation_sent_at IS NULL;
+
+CREATE TABLE waitlist_welcome_email_delivery (
+    waitlist_id BIGINT PRIMARY KEY REFERENCES waitlist(id) ON DELETE CASCADE,
+    delivery_id UUID NOT NULL UNIQUE,
+    sent_at TIMESTAMPTZ,
+    next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX waitlist_welcome_email_queue
+    ON waitlist_welcome_email_delivery (next_attempt_at, waitlist_id) WHERE sent_at IS NULL;

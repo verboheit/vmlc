@@ -16,6 +16,9 @@ For the system design, see [docs/architecture.md](docs/architecture.md).
 - Keep domain rules independent of HTTP, database, and email adapters. Use cases depend on
   domain types and ports, not concrete adapters. Wire dependencies in
   `server/internal/application/server` and the REST adapter.
+- Name feature persistence interfaces `DB` in their feature port package and their concrete
+  PostgreSQL implementations `Adapter`. Use `pool` for connection pools and `queries` for sqlc
+  query objects; domain types represent data rather than database adapters.
 - Load and validate server settings through `server/config`. Document new settings in
   `server/.env.example` and the README.
 - Add a new migration rather than editing one that may already have been applied.

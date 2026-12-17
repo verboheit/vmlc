@@ -1,5 +1,4 @@
-// Package waitlist defines the ports for waitlist signups, confirmation
-// storage, and confirmation email delivery.
+// Package waitlist defines the ports for waitlist signups and welcome emails.
 package waitlist
 
 import (

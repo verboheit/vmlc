@@ -1,4 +1,4 @@
-// Command server starts the VMLC waitlist API and its confirmation worker.
+// Command server starts the VMLC waitlist API and its welcome email worker.
 package main
 
 import (

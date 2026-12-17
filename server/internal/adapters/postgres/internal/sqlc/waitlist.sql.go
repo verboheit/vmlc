@@ -11,39 +11,56 @@ import (
 	"uuid"
 )
 
-const claimConfirmation = `-- name: ClaimConfirmation :one
-UPDATE waitlist SET next_confirmation_at = CURRENT_TIMESTAMP + INTERVAL '15 minutes'
-WHERE id = (SELECT id FROM waitlist
-    WHERE confirmation_sent_at IS NULL AND next_confirmation_at <= CURRENT_TIMESTAMP
-    ORDER BY next_confirmation_at, id FOR UPDATE SKIP LOCKED LIMIT 1)
-RETURNING id, email, confirmation_id
+const claimWelcomeEmail = `-- name: ClaimWelcomeEmail :one
+UPDATE waitlist_welcome_email_delivery AS delivery
+SET next_attempt_at = CURRENT_TIMESTAMP + INTERVAL '15 minutes'
+FROM waitlist AS signup
+WHERE delivery.waitlist_id = signup.id AND delivery.waitlist_id = (
+    SELECT waitlist_id FROM waitlist_welcome_email_delivery
+    WHERE sent_at IS NULL AND next_attempt_at <= CURRENT_TIMESTAMP
+    ORDER BY next_attempt_at, waitlist_id FOR UPDATE SKIP LOCKED LIMIT 1
+)
+RETURNING delivery.waitlist_id AS id, signup.email, signup.full_name, signup.role, delivery.delivery_id
 `
 
-type ClaimConfirmationRow struct {
-	ID             int64
-	Email          string
-	ConfirmationID uuid.UUID
+type ClaimWelcomeEmailRow struct {
+	ID         int64
+	Email      string
+	FullName   string
+	Role       string
+	DeliveryID uuid.UUID
 }
 
-func (q *Queries) ClaimConfirmation(ctx context.Context) (ClaimConfirmationRow, error) {
-	row := q.db.QueryRow(ctx, claimConfirmation)
-	var i ClaimConfirmationRow
-	err := row.Scan(&i.ID, &i.Email, &i.ConfirmationID)
+func (q *Queries) ClaimWelcomeEmail(ctx context.Context) (ClaimWelcomeEmailRow, error) {
+	row := q.db.QueryRow(ctx, claimWelcomeEmail)
+	var i ClaimWelcomeEmailRow
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.FullName,
+		&i.Role,
+		&i.DeliveryID,
+	)
 	return i, err
 }
 
 const joinWaitlist = `-- name: JoinWaitlist :exec
-INSERT INTO waitlist (email, full_name, role, phone, confirmation_id)
-VALUES ($1, $2, $3, $4, $5)
-ON CONFLICT (email) DO NOTHING
+WITH signup AS (
+    INSERT INTO waitlist (email, full_name, role, phone)
+    VALUES ($1, $2, $3, $4)
+    ON CONFLICT (email) DO NOTHING
+    RETURNING id
+)
+INSERT INTO waitlist_welcome_email_delivery (waitlist_id, delivery_id)
+SELECT id, $5::uuid FROM signup
 `
 
 type JoinWaitlistParams struct {
-	Email          string
-	FullName       string
-	Role           string
-	Phone          string
-	ConfirmationID uuid.UUID
+	Email      string
+	FullName   string
+	Role       string
+	Phone      string
+	DeliveryID uuid.UUID
 }
 
 func (q *Queries) JoinWaitlist(ctx context.Context, arg JoinWaitlistParams) error {
@@ -52,16 +69,16 @@ func (q *Queries) JoinWaitlist(ctx context.Context, arg JoinWaitlistParams) erro
 		arg.FullName,
 		arg.Role,
 		arg.Phone,
-		arg.ConfirmationID,
+		arg.DeliveryID,
 	)
 	return err
 }
 
-const markConfirmationSent = `-- name: MarkConfirmationSent :exec
-UPDATE waitlist SET confirmation_sent_at = CURRENT_TIMESTAMP WHERE id = $1
+const markWelcomeEmailSent = `-- name: MarkWelcomeEmailSent :exec
+UPDATE waitlist_welcome_email_delivery SET sent_at = CURRENT_TIMESTAMP WHERE waitlist_id = $1
 `
 
-func (q *Queries) MarkConfirmationSent(ctx context.Context, id int64) error {
-	_, err := q.db.Exec(ctx, markConfirmationSent, id)
+func (q *Queries) MarkWelcomeEmailSent(ctx context.Context, waitlistID int64) error {
+	_, err := q.db.Exec(ctx, markWelcomeEmailSent, waitlistID)
 	return err
 }

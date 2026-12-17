@@ -1,5 +1,5 @@
 // Package waitlist implements the waitlist use cases: signup validation and
-// confirmation delivery.
+// welcome email delivery.
 package waitlist
 
 import (
@@ -11,7 +11,7 @@ import (
 
 // Waitlist implements the waitlist input port.
 type Waitlist struct {
-	DB ports.WaitlistDB
+	DB ports.SignupDB
 }
 
 var _ ports.WaitlistUseCase = (*Waitlist)(nil)

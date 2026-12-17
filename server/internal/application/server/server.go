@@ -1,5 +1,5 @@
 // Package server wires configuration, adapters, and use cases into the running
-// HTTP server and its optional confirmation worker.
+// HTTP server and its optional welcome email worker.
 package server
 
 import (
@@ -16,9 +16,10 @@ import (
 	"github.com/verboheit/vmlc/server/internal/adapters/resend"
 	"github.com/verboheit/vmlc/server/internal/adapters/restapi"
 	api "github.com/verboheit/vmlc/server/internal/application/core/api/waitlist"
+	"github.com/verboheit/vmlc/server/internal/ports"
 )
 
-// Run configures and starts the HTTP server and optional confirmation worker.
+// Run configures and starts the HTTP server and optional welcome email worker.
 func Run(ctx context.Context) error {
 	cfg, err := config.Load()
 	if err != nil {
@@ -29,6 +30,7 @@ func Run(ctx context.Context) error {
 		return err
 	}
 	defer db.Close()
+	var database ports.Database = db
 	var worker func(context.Context)
 	if cfg.Email.ResendAPIKey != "" || cfg.Email.WaitlistFrom != "" {
 		sender, err := resend.NewClient(
@@ -38,7 +40,7 @@ func Run(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		worker = (api.Worker{DB: db.Waitlist, EmailSender: sender}).Run
+		worker = (api.Worker{DB: database.Waitlist(), EmailSender: sender}).Run
 	}
 	limiter, err := restapi.NewWaitlistRateLimiter(restapi.RateLimitPolicy{
 		Limit:      cfg.RateLimit.Waitlist.Cap,
@@ -49,7 +51,7 @@ func Run(ctx context.Context) error {
 		return err
 	}
 	api := restapi.New(restapi.Dependencies{
-		UseCases:       restapi.UseCases{Waitlist: api.Waitlist{DB: db.Waitlist}},
+		UseCases:       restapi.UseCases{Waitlist: api.Waitlist{DB: database.Waitlist()}},
 		TrustedOrigins: cfg.HTTP.CORS.TrustedOrigins,
 		RateLimiters:   []restapi.HTTPMiddleware{limiter}},
 	)

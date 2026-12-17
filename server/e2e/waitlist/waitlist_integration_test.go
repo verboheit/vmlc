@@ -19,7 +19,7 @@ type fakeStore struct {
 	joinErr error
 }
 
-var _ ports.WaitlistDB = (*fakeStore)(nil)
+var _ ports.SignupDB = (*fakeStore)(nil)
 
 func (s *fakeStore) JoinWaitlist(_ context.Context, entry domain.WaitlistSignup) error {
 	if s.joinErr != nil {

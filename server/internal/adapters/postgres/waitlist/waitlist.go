@@ -1,4 +1,4 @@
-// Package waitlist persists waitlist signups and confirmations in PostgreSQL.
+// Package waitlist persists waitlist signups and welcome email state in PostgreSQL.
 package waitlist
 
 import (
@@ -15,27 +15,26 @@ import (
 	ports "github.com/verboheit/vmlc/server/internal/ports/waitlist"
 )
 
-// Store persists waitlist signups and the confirmation queue through PostgreSQL.
-type Store struct {
-	DB      *pgxpool.Pool
-	Queries *sqlc.Queries
+// Adapter persists waitlist signups and welcome email state through PostgreSQL.
+type Adapter struct {
+	queries *sqlc.Queries
 }
 
-var _ ports.Database = (*Store)(nil)
+var _ ports.DB = (*Adapter)(nil)
 
-// NewStore creates a waitlist store backed by the supplied connection pool.
-func NewStore(pool *pgxpool.Pool) *Store {
-	return &Store{DB: pool, Queries: sqlc.New(pool)}
+// NewAdapter creates a waitlist adapter backed by the supplied connection pool.
+func NewAdapter(pool *pgxpool.Pool) *Adapter {
+	return &Adapter{queries: sqlc.New(pool)}
 }
 
 // JoinWaitlist inserts a validated signup unless its email is already registered.
-func (s *Store) JoinWaitlist(ctx context.Context, ws domain.WaitlistSignup) error {
-	err := s.Queries.JoinWaitlist(ctx, sqlc.JoinWaitlistParams{
-		Email:          ws.Email,
-		FullName:       ws.FullName,
-		Role:           string(ws.Role),
-		Phone:          ws.Phone,
-		ConfirmationID: uuid.NewV7(),
+func (a *Adapter) JoinWaitlist(ctx context.Context, ws domain.WaitlistSignup) error {
+	err := a.queries.JoinWaitlist(ctx, sqlc.JoinWaitlistParams{
+		Email:      ws.Email,
+		FullName:   ws.FullName,
+		Role:       string(ws.Role),
+		Phone:      ws.Phone,
+		DeliveryID: uuid.NewV7(),
 	})
 	if err != nil {
 		return fmt.Errorf("join waitlist: %w", err)
@@ -43,27 +42,29 @@ func (s *Store) JoinWaitlist(ctx context.Context, ws domain.WaitlistSignup) erro
 	return nil
 }
 
-// ClaimConfirmation reserves the next due confirmation and returns nil when none are due.
-func (s *Store) ClaimConfirmation(ctx context.Context) (*domain.Confirmation, error) {
-	row, err := s.Queries.ClaimConfirmation(ctx)
+// ClaimWelcomeEmail reserves the next due email and returns nil when none are due.
+func (a *Adapter) ClaimWelcomeEmail(ctx context.Context) (*domain.PendingWelcomeEmail, error) {
+	row, err := a.queries.ClaimWelcomeEmail(ctx)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("claim confirmation: %w", err)
+		return nil, fmt.Errorf("claim welcome email: %w", err)
 	}
-	return &domain.Confirmation{
-		ID:             row.ID,
-		Email:          row.Email,
-		ConfirmationID: row.ConfirmationID.String(),
+	return &domain.PendingWelcomeEmail{
+		ID:         row.ID,
+		Email:      row.Email,
+		FullName:   row.FullName,
+		Role:       domain.Role(row.Role),
+		DeliveryID: row.DeliveryID.String(),
 	}, nil
 }
 
-// MarkConfirmationSent records that the claimed confirmation was delivered.
-func (s *Store) MarkConfirmationSent(ctx context.Context, id int64) error {
-	err := s.Queries.MarkConfirmationSent(ctx, id)
+// MarkWelcomeEmailSent records that the claimed email was accepted by the provider.
+func (a *Adapter) MarkWelcomeEmailSent(ctx context.Context, id int64) error {
+	err := a.queries.MarkWelcomeEmailSent(ctx, id)
 	if err != nil {
-		return fmt.Errorf("mark confirmation sent: %w", err)
+		return fmt.Errorf("mark welcome email sent: %w", err)
 	}
 	return nil
 }

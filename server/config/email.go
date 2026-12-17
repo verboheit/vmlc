@@ -5,7 +5,7 @@ import (
 	"net/mail"
 )
 
-// Email configures optional waitlist confirmation emails.
+// Email configures optional waitlist welcome emails.
 type Email struct {
 	ResendAPIKey string `env:"RESEND_API_KEY"`
 	WaitlistFrom string `env:"WAITLIST_FROM"`

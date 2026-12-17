@@ -71,7 +71,7 @@ func TestPostgresHTTPAndConfirmation(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return restapi.New(restapi.Dependencies{UseCases: restapi.UseCases{Waitlist: api.Waitlist{DB: db.Waitlist}}, TrustedOrigins: []string{origin}, RateLimiters: []restapi.HTTPMiddleware{limiter}}).Handler()
+		return restapi.New(restapi.Dependencies{UseCases: restapi.UseCases{Waitlist: api.Waitlist{DB: db.Waitlist()}}, TrustedOrigins: []string{origin}, RateLimiters: []restapi.HTTPMiddleware{limiter}}).Handler()
 	}
 	server := httptest.NewServer(handler(100))
 	defer server.Close()
@@ -130,7 +130,7 @@ func TestPostgresHTTPAndConfirmation(t *testing.T) {
 	}
 	var count int
 	var email, name, role, phone, confirmationID string
-	if err := pool.QueryRow(ctx, `SELECT count(*), min(email), min(full_name), min(role), min(phone), min(confirmation_id::text) FROM waitlist`).Scan(&count, &email, &name, &role, &phone, &confirmationID); err != nil {
+	if err := pool.QueryRow(ctx, `SELECT count(*), min(w.email), min(w.full_name), min(w.role), min(w.phone), min(d.delivery_id::text) FROM waitlist w JOIN waitlist_welcome_email_delivery d ON d.waitlist_id = w.id`).Scan(&count, &email, &name, &role, &phone, &confirmationID); err != nil {
 		t.Fatal(err)
 	}
 	if count != 1 || email != "parent@example.com" || name != "Parent Name" || role != "parent_guardian" || phone != "+2348031234567" {
@@ -190,27 +190,27 @@ func TestPostgresHTTPAndConfirmation(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		worker := api.Worker{DB: db.Waitlist, EmailSender: sender}
+		worker := api.Worker{DB: db.Waitlist(), EmailSender: sender}
 		if !worker.DeliverNext(ctx) {
 			t.Fatal("expected first claim")
 		}
 		var sent, leased bool
-		if err := pool.QueryRow(ctx, "SELECT confirmation_sent_at IS NOT NULL, next_confirmation_at > CURRENT_TIMESTAMP FROM waitlist").Scan(&sent, &leased); err != nil || sent || !leased {
+		if err := pool.QueryRow(ctx, "SELECT sent_at IS NOT NULL, next_attempt_at > CURRENT_TIMESTAMP FROM waitlist_welcome_email_delivery").Scan(&sent, &leased); err != nil || sent || !leased {
 			t.Fatalf("after failure: sent=%v leased=%v err=%v", sent, leased, err)
 		}
 		if worker.DeliverNext(ctx) {
 			t.Fatal("leased confirmation immediately retried")
 		}
-		if _, err := pool.Exec(ctx, "UPDATE waitlist SET next_confirmation_at = CURRENT_TIMESTAMP"); err != nil {
+		if _, err := pool.Exec(ctx, "UPDATE waitlist_welcome_email_delivery SET next_attempt_at = CURRENT_TIMESTAMP"); err != nil {
 			t.Fatal(err)
 		}
 		if !worker.DeliverNext(ctx) {
 			t.Fatal("expected retry")
 		}
-		if err := pool.QueryRow(ctx, "SELECT confirmation_sent_at IS NOT NULL FROM waitlist").Scan(&sent); err != nil || !sent {
+		if err := pool.QueryRow(ctx, "SELECT sent_at IS NOT NULL FROM waitlist_welcome_email_delivery").Scan(&sent); err != nil || !sent {
 			t.Fatalf("after success: sent=%v err=%v", sent, err)
 		}
-		if _, err := pool.Exec(ctx, "UPDATE waitlist SET next_confirmation_at = CURRENT_TIMESTAMP"); err != nil {
+		if _, err := pool.Exec(ctx, "UPDATE waitlist_welcome_email_delivery SET next_attempt_at = CURRENT_TIMESTAMP"); err != nil {
 			t.Fatal(err)
 		}
 		if worker.DeliverNext(ctx) {
@@ -222,6 +222,10 @@ func TestPostgresHTTPAndConfirmation(t *testing.T) {
 		for _, c := range calls {
 			if c.key != "vmlc-waitlist-confirmation/"+confirmationID || c.authorization != "Bearer test-key" || c.method != "POST" || c.path != "/emails" || c.payload["to"] != email || c.payload["from"] != "test@example.com" || c.payload["subject"] == "" || c.payload["text"] == "" {
 				t.Errorf("unexpected email request: %+v", c)
+			}
+			if !strings.HasPrefix(c.payload["text"], "Dear Parent Name,\n\n") ||
+				!strings.Contains(c.payload["text"], "Thank you for supporting a student's interest in mathematics.") {
+				t.Error("confirmation did not use the original signup's name and role")
 			}
 		}
 		if calls[0].payload["text"] != calls[1].payload["text"] || calls[0].payload["subject"] != calls[1].payload["subject"] {

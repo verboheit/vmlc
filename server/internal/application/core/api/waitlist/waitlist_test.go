@@ -22,7 +22,7 @@ func (s *waitlistStore) JoinWaitlist(ctx context.Context, signup domain.Waitlist
 	return s.err
 }
 
-var _ ports.WaitlistDB = (*waitlistStore)(nil)
+var _ ports.SignupDB = (*waitlistStore)(nil)
 
 func TestWaitlistJoin(t *testing.T) {
 	store := &waitlistStore{}

@@ -8,13 +8,20 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/verboheit/vmlc/server/internal/adapters/postgres/waitlist"
+	"github.com/verboheit/vmlc/server/internal/ports"
+	waitlistports "github.com/verboheit/vmlc/server/internal/ports/waitlist"
 )
 
-// Adapter owns the shared PostgreSQL connection pool and its feature stores.
+// Adapter owns the shared PostgreSQL connection pool and its feature adapters.
 type Adapter struct {
 	pool     *pgxpool.Pool
-	Waitlist *waitlist.Store
+	waitlist *waitlist.Adapter
 }
+
+var _ ports.Database = (*Adapter)(nil)
+
+// Waitlist exposes persistence for waitlist signups and welcome emails.
+func (a *Adapter) Waitlist() waitlistports.DB { return a.waitlist }
 
 // NewAdapter creates and verifies a connection pool. The caller must Close it.
 func NewAdapter(ctx context.Context, dbURL string) (*Adapter, error) {
@@ -28,7 +35,7 @@ func NewAdapter(ctx context.Context, dbURL string) (*Adapter, error) {
 	}
 	return &Adapter{
 		pool:     pool,
-		Waitlist: waitlist.NewStore(pool),
+		waitlist: waitlist.NewAdapter(pool),
 	}, nil
 }
 

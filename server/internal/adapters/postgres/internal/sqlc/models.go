@@ -10,13 +10,17 @@ import (
 )
 
 type Waitlist struct {
-	ID                 int64
-	Email              string
-	FullName           string
-	Role               string
-	Phone              string
-	JoinedAt           pgtype.Timestamptz
-	ConfirmationID     uuid.UUID
-	ConfirmationSentAt pgtype.Timestamptz
-	NextConfirmationAt pgtype.Timestamptz
+	ID       int64
+	Email    string
+	FullName string
+	Role     string
+	Phone    string
+	JoinedAt pgtype.Timestamptz
+}
+
+type WaitlistWelcomeEmailDelivery struct {
+	WaitlistID    int64
+	DeliveryID    uuid.UUID
+	SentAt        pgtype.Timestamptz
+	NextAttemptAt pgtype.Timestamptz
 }
