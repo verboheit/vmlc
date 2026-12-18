@@ -4,10 +4,10 @@ const awards = {
 };
 
 const cards: Record<string, typeof awards> = {
-  '/': { file: 'og-home.jpg', alt: 'Verboheit Mathematics League Competition: a gold trophy surrounded by maths symbols.' },
-  '/waitlist': { file: 'og-waitlist.jpg', alt: 'Join the waitlist: a registration reminder in an open envelope.' },
-  '/volunteers': { file: 'og-volunteers.jpg', alt: 'Volunteer with us: two smiling Verboheit volunteers on event badges.' },
-  '/faqs': { file: 'og-faqs.jpg', alt: 'Competition FAQs: speech bubbles with a question mark and three dots.' },
+  '/': { file: 'og-home.jpg', alt: 'Verboheit Mathematics League Competition: a student holds a certificate with two presenters at the 2026 awards.' },
+  '/waitlist': { file: 'og-waitlist.jpg', alt: 'Join the waitlist for a registration reminder. Students watch a quiz on a projection screen.' },
+  '/volunteers': { file: 'og-volunteers.jpg', alt: 'Volunteer with us. Verboheit volunteers fold blue competition shirts at the 2026 awards.' },
+  '/faqs': { file: 'og-faqs.jpg', alt: 'Frequently asked questions about entering the competition. A student listens in the audience.' },
 };
 
 export function socialMeta(path: string, title: string, description: string) {
