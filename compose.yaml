@@ -50,6 +50,9 @@ services:
       dockerfile: apps/website/Dockerfile
       args:
         VITE_API_URL: http://localhost:8080
+        # Public PostHog browser config, taken from the environment when set.
+        VITE_PUBLIC_POSTHOG_PROJECT_TOKEN:
+        VITE_PUBLIC_POSTHOG_HOST:
     ports:
       - "127.0.0.1:3000:80"
 
