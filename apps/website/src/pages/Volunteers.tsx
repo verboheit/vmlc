@@ -1,6 +1,6 @@
 import { env } from '../env';
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, UserRound } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Picture from '../components/ui/Picture';
 import { volunteerProfiles, volunteerQuotes } from '../volunteers';
@@ -158,8 +158,8 @@ function VolunteerProfiles() {
             {photo ? (
               <img src={photo} loading="lazy" alt="" className="aspect-square w-28 max-w-full rounded-full object-cover sm:w-32" />
             ) : (
-              <div aria-hidden="true" className="grid aspect-square w-28 max-w-full place-items-center rounded-full bg-brand-light font-serif text-4xl text-brand-blue sm:w-32">
-                {name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('')}
+              <div aria-hidden="true" className="grid aspect-square w-28 max-w-full place-items-center rounded-full bg-brand-light text-brand-blue/70 sm:w-32">
+                <UserRound className="size-14 sm:size-16" strokeWidth={1.25} />
               </div>
             )}
             <h3 className="mt-4 text-lg font-semibold">{name}</h3>
