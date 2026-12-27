@@ -10,21 +10,21 @@
     {
       "name": "Ibukunoluwa Adio",
       "role": "Team Lead, Exams",
-      "photo": "",
+      "photo": "/assets/volunteers/ibukunoluwa-adio.jpeg",
       "linkedIn": "https://www.linkedin.com/in/ibukunadio/",
       "published": true
     },
     {
       "name": "Damilare Ekundayo",
       "role": "",
-      "photo": "",
+      "photo": "/assets/volunteers/damilare-ekundayo.jpeg",
       "linkedIn": "https://www.linkedin.com/in/damilareekundayo/",
       "published": true
     },
     {
-      "name": "James Ezekiel",
+      "name": "Olufemi Ezekiel",
       "role": "Team Lead, Exams",
-      "photo": "",
+      "photo": "/assets/volunteers/olufemi-ezekiel.jpeg",
       "linkedIn": "https://www.linkedin.com/in/james-ezekiel-olufemi/",
       "published": true
     },
@@ -38,28 +38,28 @@
     {
       "name": "Joseph Ezekiel",
       "role": "Team Lead, Exams",
-      "photo": "",
+      "photo": "/assets/volunteers/joseph-ezekiel.png",
       "linkedIn": "https://www.linkedin.com/in/theolujay",
       "published": true
     },
     {
       "name": "Chioma Izomor",
       "role": "Team Lead, Exams",
-      "photo": "",
-      "linkedIn": "",
+      "photo": "/assets/volunteers/chioma-izomor.jpeg",
+      "linkedIn": "https://www.linkedin.com/in/chioma-izomor-52962b349",
       "published": true
     },
     {
       "name": "Favour Ekundayo",
       "role": "Team Lead, Exams",
-      "photo": "",
+      "photo": "/assets/volunteers/favour-ekundayo.jpeg",
       "linkedIn": "https://www.linkedin.com/in/favour-ekundayo/",
       "published": true
     },
     {
       "name": "Samuel Ojo",
       "role": "Team Lead, Exams",
-      "photo": "",
+      "photo": "/assets/volunteers/samuel-ojo.jpeg",
       "linkedIn": "https://www.linkedin.com/in/samuel-ojo-b708ab193/",
       "published": true
     },
@@ -75,6 +75,13 @@
       "role": "Team Lead, Exams",
       "photo": "",
       "linkedIn": "https://www.linkedin.com/in/ayomide-tiamiyu/",
+      "published": true
+    },
+    {
+      "name": "Peter Saiki",
+      "role": "Team Lead, Exams",
+      "photo": "/assets/volunteers/peter-saiki.jpeg",
+      "linkedIn": "https://www.linkedin.com/in/peter-saiki",
       "published": true
     },
     {
