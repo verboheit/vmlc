@@ -95,6 +95,8 @@ or server composition.
 
 For Go formatting, run `golangci-lint fmt` from `server/`; the configured formatters include
 both gofmt and golines. The website formatter is `pnpm --filter vmlc-website format`.
+The website lint script limits Node's old-generation heap to 512 MiB to reduce memory pressure;
+this is not a limit on the process's total memory.
 `mise run check` needs a `golangci-lint` binary built with a Go version that supports the
 module's Go version; install a compatible release if yours cannot load the project.
 CI runs Go tests and vet, website checks and build, generation checks, and the Docker-based
