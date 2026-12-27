@@ -27,9 +27,29 @@ mise install
 pnpm install --frozen-lockfile
 ```
 
-Trust the mise configuration if prompted. To run the server outside Compose, see the
-[local setup and configuration](README.md#run-locally). Unlike Compose, a host-run server needs
-its settings exported and migrations applied separately.
+Trust the mise configuration if prompted.
+
+### Run outside Compose
+
+Running the server on the host requires PostgreSQL and the `golang-migrate` CLI with
+PostgreSQL support, in addition to the development tools above. Create a database, export
+`VMLC__DATABASE_URL`, and apply migrations before starting the server. The server does not
+load `.env` files or run migrations automatically. See the
+[platform configuration guide](docs/platform.md#configuration) and `server/.env.example`
+for settings.
+
+```sh
+mise run server:migrate:up
+mise run server:dev
+```
+
+In another terminal, start the website from the repository root:
+
+```sh
+pnpm --filter vmlc-website dev
+```
+
+Vite proxies `/api` to the Go server at port 8080 in development.
 
 ## Find the right place
 

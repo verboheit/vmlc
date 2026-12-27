@@ -30,7 +30,7 @@ server instance; use an edge limiter where appropriate.
 
 The server does not load `.env` files. For local development, `compose.yaml` supplies the
 server's settings. If running the server directly, export them yourself; see
-[`server/.env.example`](../.env.example). The [root README](../../README.md#configuration)
+[`server/.env.example`](../.env.example). The [platform guide](../../docs/platform.md#configuration)
 also covers website settings.
 
 When adding a setting, add it to the appropriate configuration type, validate it as needed,
