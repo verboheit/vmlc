@@ -10,7 +10,7 @@ import { posthog } from '../utils/posthog';
 const teams = [
   ['Tech', 'Build and maintain the technology that powers the competition.'],
   ['Publicity', 'Tell the Verboheit story and help us reach more students, parents and schools.'],
-  ['People Relations', 'Help volunteers feel welcome, connected and supported throughout the competition.'],
+  ['People Relations', 'Help candidates feel welcomed, connected and supported throughout the competition.'],
   ['Exams', 'Develop and review mathematics questions and help keep assessments fair.'],
   ['And more…', 'Have something else in mind? We’d love to hear from you.'],
 ];
