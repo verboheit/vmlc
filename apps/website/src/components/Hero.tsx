@@ -14,7 +14,7 @@ export default function Hero() {
           League Competition
         </h1>
         <p className="mt-5 max-w-[36ch] text-pretty text-lg leading-relaxed text-slate-700 lg:text-xl">
-          An annual mathematics competition for senior secondary school students in Nigeria. Free to enter.
+          Annual mathematics competition for senior secondary school students in Nigeria. Free to enter.
         </p>
         <p className="mt-5 flex items-center gap-2.5 text-sm sm:text-base">
           <CalendarDays size={19} className="shrink-0 text-brand-blue" aria-hidden="true" />

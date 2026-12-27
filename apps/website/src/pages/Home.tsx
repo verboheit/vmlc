@@ -16,7 +16,7 @@ const quickLink =
 export default function Home() {
   usePageMeta({
     title: 'Verboheit Mathematics League Competition',
-    description: 'An annual mathematics competition for senior secondary school students in Nigeria. Free to enter.',
+    description: 'Annual mathematics competition for senior secondary school students in Nigeria. Free to enter.',
   });
 
   return (
